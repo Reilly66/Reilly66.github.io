@@ -3,43 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transient brake disc thermal model, Reilly Howlett</title>
+<title>Transient brake disc thermal model | Reilly Howlett</title>
 <meta name="description" content="A finite-volume model of brake disc temperature through repeated stops, with convection, radiation and conduction into the hub.">
-<meta property="og:title" content="Transient brake disc thermal model, Reilly Howlett">
+<meta property="og:title" content="Transient brake disc thermal model | Reilly Howlett">
 <meta property="og:description" content="A finite-volume model of brake disc temperature through repeated stops, with convection, radiation and conduction into the hub.">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b45c4'/%3E%3Cpath d='M4 18C6 10 16 10 28 20 18 20 8 23 4 18' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@650&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body)"></script>
 </head>
 <body>
-<header class="top"><div class="wrap">
-<nav aria-label="Main"><a class="name" href="../index.html">Reilly Howlett</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../cv/Reilly_Howlett_CV.pdf">CV</a></nav>
-<div class="page"><h1>Transient brake disc thermal model</h1><p>How hot does a brake disc get over ten laps, and where does the heat go? This finite-volume model follows disc temperature through braking and cooling.</p></div></div></header>
-<main class="wrap body"><div class="facts"><div><span class="big">755 °C</span>peak temperature in the synthetic ten-lap case</div><div><span class="big">538 °C</span>radiation overtakes convection above this at 50 km/h</div><div><span class="big">95</span>automated tests</div></div><p class="tools">Python, NumPy, pytest. <a href="mailto:rjh274@cam.ac.uk">Ask me for the code</a></p>
+<nav class="navbar navbar-expand border-bottom" aria-label="Main"><div class="container-lg flex-wrap">
+<a class="navbar-brand" href="../index.html">Reilly Howlett</a>
+<ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li><li class="nav-item"><a class="nav-link active" aria-current="page" href="../projects/index.html">Projects</a></li><li class="nav-item"><a class="nav-link" href="../cv/Reilly_Howlett_CV.pdf">CV</a></li></ul>
+</div></nav>
+<main class="container-lg article py-4 py-md-5"><nav aria-label="Breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="index.html">Projects</a></li><li class="breadcrumb-item active" aria-current="page">Transient brake disc thermal model</li></ol></nav>
+<h1>Transient brake disc thermal model</h1><p class="small text-body-secondary">Python, NumPy, pytest</p><p>A finite-volume model that predicts the temperature of a brake disc over time for a given braking scenario and airflow, and where the heat goes.</p>
 <section><h2>Method</h2>
 <p>The disc is divided into finite volumes, either through its thickness or along its radius. Each volume balances heat stored against heat conducted, convected and radiated.</p>
-<p class="eq">ρ c<sub>p</sub>(T) ∂T/∂t = ∇·(k(T) ∇T) + sources − losses</p><ul>
+\[ \rho\, c_p(T)\, \frac{\partial T}{\partial t} = \nabla \cdot \big( k(T)\, \nabla T \big) + \dot q \]<ul>
 <li><strong>Time stepping:</strong> forward Euler, backward Euler or Crank–Nicolson.</li>
 <li><strong>Linear solve:</strong> the Thomas algorithm, which exploits the tridiagonal matrix.</li>
 <li><strong>Radiation:</strong> Newton iteration on the T⁴ term at every implicit step.</li>
 <li><strong>Convection:</strong> published correlations for a rotating disc and for crossflow, blended together.</li></ul>
 <p>The numerical methods are implemented in the project instead of being called from a solver library. SciPy appears only in the tests, as an independent reference.</p></section>
 <section><h2>Results</h2>
-<figure><img src="../img/brake-temperatures.webp" width="1260" height="672" alt="Disc and hub temperatures over ten laps" loading=lazy><figcaption>Ten laps of a synthetic lap trace. The disc approaches a repeating cycle while the hub is still warming.</figcaption></figure>
-<figure><img src="../img/brake-heat.webp" width="1600" height="800" alt="Breakdown of heat flows from the disc" loading=lazy><figcaption>Where the heat goes. Radiation's share climbs with temperature until it is the largest loss.</figcaption></figure>
-<p>Over that run radiation carried away about 330 kJ, against 263 kJ by convection. In a single stop from 100 km/h, where the disc peaks at 185 °C, convection removes about five times as much as radiation.</p></section>
-<section><h2>Checks</h2><ul>
+<figure><img src="../img/brake-temperatures.webp" width="1260" height="672" alt="Disc and hub temperatures over ten laps" loading=lazy><figcaption><strong>Figure 1.</strong> Ten laps of a synthetic lap trace. The disc approaches a repeating cycle while the hub is still warming.</figcaption></figure>
+<figure><img src="../img/brake-heat.webp" width="1600" height="800" alt="Breakdown of heat flows from the disc" loading=lazy><figcaption><strong>Figure 2.</strong> Heat input, heat losses and the share lost by radiation over the same run.</figcaption></figure>
+<p>The peak temperature over the ten laps is 755 °C. At 50 km/h, radiation overtakes convection above about 538 °C. Over that run radiation carried away about 330 kJ, against 263 kJ by convection. In a single stop from 100 km/h, where the disc peaks at 185 °C, convection removes about five times as much as radiation.</p></section>
+<section><h2>Verification</h2><p>The project has 95 automated tests. The main results are:</p><ul>
 <li>Second-order accuracy in space against the exact solution for constant heat flux into a thick solid.</li>
 <li>First-order accuracy in time for backward Euler and second-order for Crank–Nicolson, as theory predicts.</li>
 <li>An energy balance that closes to round-off in both example runs.</li></ul></section>
-<section><h2>Limits</h2><ul>
+<section><h2>Limitations</h2><ul>
 <li>The geometry and vehicle are representative Formula Student values, not measurements, and the lap is synthetic.</li>
 <li>The contact resistance between disc and hub is a placeholder with no data behind it.</li>
-<li>It has not been compared with a real disc. A thermocouple test would be the next step.</li></ul></section>
-<div class="next"><a href="../index.html#projects">All projects</a><a href="drag-surrogate.html">Next: Gaussian process model of sphere drag</a></div></main>
-<footer><div class="wrap"><span class="name">Reilly Howlett</span><a href="mailto:rjh274@cam.ac.uk">rjh274@cam.ac.uk</a><a href="https://www.linkedin.com/in/reilly-howlett-09191b251/">LinkedIn</a><a href="https://github.com/Reilly66">GitHub</a></div></footer>
+<li>It has not been compared with a real disc. A thermocouple test would be the next step.</li></ul></section></main>
+<footer class="border-top"><div class="container-lg py-3 small text-body-secondary">Reilly Howlett, Cambridge, UK. Last updated December 2026.</div></footer>
 </body>
 </html>

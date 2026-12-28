@@ -3,35 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flood warning software, Reilly Howlett</title>
+<title>Flood warning software | Reilly Howlett</title>
 <meta name="description" content="First-year coursework that reads live river levels from across England and ranks the towns most at risk of flooding.">
-<meta property="og:title" content="Flood warning software, Reilly Howlett">
+<meta property="og:title" content="Flood warning software | Reilly Howlett">
 <meta property="og:description" content="First-year coursework that reads live river levels from across England and ranks the towns most at risk of flooding.">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b45c4'/%3E%3Cpath d='M4 18C6 10 16 10 28 20 18 20 8 23 4 18' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@650&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body)"></script>
 </head>
 <body>
-<header class="top"><div class="wrap">
-<nav aria-label="Main"><a class="name" href="../index.html">Reilly Howlett</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../cv/Reilly_Howlett_CV.pdf">CV</a></nav>
-<div class="page"><h1>Flood warning software</h1><p>First-year computing coursework that reads live river levels from across England and ranks towns by their risk of flooding.</p></div></div></header>
-<main class="wrap body"><div class="facts"><div><span class="big">2,202</span>stations with usable readings on 28 December 2026</div><div><span class="big">1,763</span>towns ranked</div><div><span class="big">15</span>towns above their typical range that day</div></div><p class="tools">Python, NumPy, Bokeh, Environment Agency data. <a href="mailto:rjh274@cam.ac.uk">Ask me for the code</a></p>
+<nav class="navbar navbar-expand border-bottom" aria-label="Main"><div class="container-lg flex-wrap">
+<a class="navbar-brand" href="../index.html">Reilly Howlett</a>
+<ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li><li class="nav-item"><a class="nav-link active" aria-current="page" href="../projects/index.html">Projects</a></li><li class="nav-item"><a class="nav-link" href="../cv/Reilly_Howlett_CV.pdf">CV</a></li></ul>
+</div></nav>
+<main class="container-lg article py-4 py-md-5"><nav aria-label="Breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="index.html">Projects</a></li><li class="breadcrumb-item active" aria-current="page">Flood warning software</li></ol></nav>
+<h1>Flood warning software</h1><p class="small text-body-secondary">Python, NumPy, Bokeh, Environment Agency data</p><p>First-year computing coursework that reads live river levels from across England and ranks towns by their risk of flooding.</p>
 <section><h2>Method</h2><ul>
 <li><strong>Clean:</strong> drop stations whose typical range is missing or inconsistent.</li>
 <li><strong>Compare:</strong> scale each level by its station's typical range, so a small stream and the Thames can be compared.</li>
 <li><strong>Trend:</strong> fit a polynomial to the last four days and use its gradient to see whether the river is rising.</li>
 <li><strong>Rank:</strong> combine level and trend for each town, then standardise the scores so that unusual towns stand out.</li></ul>
-<figure><img src="../img/flood-map.webp" width="1190" height="1292" alt="River levels by town" loading=lazy><figcaption>A snapshot made with the project's functions. Colour shows how far each town's average level is above the top of its typical range.</figcaption></figure></section>
-<section><h2>Who did what</h2>
+<figure><img src="../img/flood-map.webp" width="1190" height="1292" alt="River levels by town" loading=lazy><figcaption><strong>Figure 1.</strong> A snapshot made with the project's functions. It covers 1,763 towns and 2,202 stations on 28 December 2026, when 15 towns were above their typical range.</figcaption></figure></section>
+<section><h2>Contributions</h2>
 <p>The course supplied the starting framework, including the code that downloads the data. My lab partner and I each wrote our own version of the modules to the same interface, so the two could be combined. The work described here is mine. I wrote it in a functional style, building each step from maps, filters and sorts.</p></section>
-<section><h2>Limits</h2><ul>
+<section><h2>Limitations</h2><ul>
 <li>The weight given to the trend was chosen by judgement, not fitted to past floods.</li>
 <li>A fourth-order polynomial is least reliable at the end of its range, which is where the gradient is taken.</li>
-<li>It uses river levels only, with no rainfall or forecast. It is coursework, not a warning service.</li></ul></section>
-<div class="next"><a href="../index.html#projects">All projects</a><a href="airfoil.html">Next: Airfoil panel method</a></div></main>
-<footer><div class="wrap"><span class="name">Reilly Howlett</span><a href="mailto:rjh274@cam.ac.uk">rjh274@cam.ac.uk</a><a href="https://www.linkedin.com/in/reilly-howlett-09191b251/">LinkedIn</a><a href="https://github.com/Reilly66">GitHub</a></div></footer>
+<li>It uses river levels only, with no rainfall or forecast. It is coursework, not a warning service.</li></ul></section></main>
+<footer class="border-top"><div class="container-lg py-3 small text-body-secondary">Reilly Howlett, Cambridge, UK. Last updated December 2026.</div></footer>
 </body>
 </html>

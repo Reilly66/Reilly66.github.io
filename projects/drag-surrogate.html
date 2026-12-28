@@ -3,37 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gaussian process model of sphere drag, Reilly Howlett</title>
-<meta name="description" content="How well can a statistical model learn a drag curve from 30 noisy points, and does it know when it is wrong? A study of the drag crisis.">
-<meta property="og:title" content="Gaussian process model of sphere drag, Reilly Howlett">
-<meta property="og:description" content="How well can a statistical model learn a drag curve from 30 noisy points, and does it know when it is wrong? A study of the drag crisis.">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b45c4'/%3E%3Cpath d='M4 18C6 10 16 10 28 20 18 20 8 23 4 18' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@650&family=Source+Sans+3:wght@400;600&display=swap">
+<title>Gaussian process model of sphere drag | Reilly Howlett</title>
+<meta name="description" content="A Gaussian process fitted to 30 noisy samples of sphere drag over seven decades of Reynolds number, with a study of why it fails at the drag crisis.">
+<meta property="og:title" content="Gaussian process model of sphere drag | Reilly Howlett">
+<meta property="og:description" content="A Gaussian process fitted to 30 noisy samples of sphere drag over seven decades of Reynolds number, with a study of why it fails at the drag crisis.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body)"></script>
 </head>
 <body>
-<header class="top"><div class="wrap">
-<nav aria-label="Main"><a class="name" href="../index.html">Reilly Howlett</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../cv/Reilly_Howlett_CV.pdf">CV</a></nav>
-<div class="page"><h1>Gaussian process model of sphere drag</h1><p>How well can a Gaussian process recover a sphere's drag curve from 30 noisy measurements, and does it know where it fails?</p></div></div></header>
-<main class="wrap body"><div class="facts"><div><span class="big">0.040</span>RMS error in log₁₀ C<sub>D</sub>, best kernel (from 0.083)</div><div><span class="big">28%</span>of the drag crisis inside the first model's true ±2σ band</div><div><span class="big">30</span>training points over seven decades of Re</div></div><p class="tools">Python, scikit-learn, NumPy. <a href="mailto:rjh274@cam.ac.uk">Ask me for the code</a></p>
-<section><h2>The question</h2>
+<nav class="navbar navbar-expand border-bottom" aria-label="Main"><div class="container-lg flex-wrap">
+<a class="navbar-brand" href="../index.html">Reilly Howlett</a>
+<ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li><li class="nav-item"><a class="nav-link active" aria-current="page" href="../projects/index.html">Projects</a></li><li class="nav-item"><a class="nav-link" href="../cv/Reilly_Howlett_CV.pdf">CV</a></li></ul>
+</div></nav>
+<main class="container-lg article py-4 py-md-5"><nav aria-label="Breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="index.html">Projects</a></li><li class="breadcrumb-item active" aria-current="page">Gaussian process model of sphere drag</li></ol></nav>
+<h1>Gaussian process model of sphere drag</h1><p class="small text-body-secondary">Python, scikit-learn, NumPy</p><p>This project tests how well a Gaussian process can recover the drag curve of a sphere from 30 noisy measurements, and whether its uncertainty estimate is reliable where the fit is poor.</p>
+<section><h2>Data</h2>
 <p>A sphere's drag coefficient falls smoothly over most Reynolds numbers, then drops about fourfold near Re = 3 × 10⁵ as the boundary layer turns turbulent. That is the drag crisis. The data comes from a published correlation (Morrison, 2013) with known noise added, so every prediction can be checked against the truth.</p></section>
-<section><h2>What went wrong first</h2>
-<p>A standard RBF kernel cut straight through the crisis, yet its 95% band still held 97% of the true curve. The learned noise explained why: 0.113, against the 0.05 that was actually added. The model was treating physics as noise.</p>
+<section><h2>Failure at the drag crisis</h2>
+<p>A standard RBF kernel cut straight through the crisis, yet its 95% band still held 97% of the true curve. The learned noise explained why: 0.113, against the 0.05 that was actually added. The model was fitting the crisis as if it were measurement noise.</p>
 <p>Refitting without the crisis points brought the learned noise back to 0.052. Removing the noise term from the original band cut its coverage of the crisis from 78% to 28%.</p>
-<figure><img src="../img/gp-uncertainty.webp" width="1600" height="642" alt="Total and latent uncertainty with and without the crisis data" loading=lazy><figcaption>Light band: total uncertainty. Dark band: uncertainty in the curve itself. The model is not unsure about the crisis, it is wrong about it.</figcaption></figure></section>
-<section><h2>Choosing a better kernel</h2>
-<div class="scroll"><table><thead><tr><th scope=col>Kernel</th><th scope=col>Learned noise</th><th scope=col>RMS error</th><th scope=col>±2σ coverage of true curve</th></tr></thead><tbody><tr><td>Matérn 3/2</td><td>0.063</td><td>0.040</td><td>97%</td></tr><tr><td>Matérn 5/2</td><td>0.110</td><td>0.073</td><td>88%</td></tr><tr><td>RBF</td><td>0.113</td><td>0.083</td><td>87%</td></tr><tr><td>Rational quadratic</td><td>0.113</td><td>0.083</td><td>87%</td></tr></tbody></table></div>
+<figure><img src="../img/gp-uncertainty.webp" width="1600" height="642" alt="Total and latent uncertainty with and without the crisis data" loading=lazy><figcaption><strong>Figure 1.</strong> Light band: total uncertainty. Dark band: uncertainty in the curve itself.</figcaption></figure></section>
+<section><h2>Kernel comparison</h2>
+<div class="table-responsive"><table class="table table-sm"><thead><tr><th scope=col>Kernel</th><th scope=col>Learned noise</th><th scope=col>RMS error</th><th scope=col>±2σ coverage of true curve</th></tr></thead><tbody><tr><td>Matérn 3/2</td><td>0.063</td><td>0.040</td><td>97%</td></tr><tr><td>Matérn 5/2</td><td>0.110</td><td>0.073</td><td>88%</td></tr><tr><td>RBF</td><td>0.113</td><td>0.083</td><td>87%</td></tr><tr><td>Rational quadratic</td><td>0.113</td><td>0.083</td><td>87%</td></tr></tbody></table></div>
 <p>Errors are in log₁₀ C<sub>D</sub>. Matérn 3/2 functions can be differentiated only once, so they can bend sharply. The cost is some false wiggle on the flat part of the curve.</p>
-<figure><img src="../img/gp-kernels.webp" width="1600" height="1169" alt="Four kernels fitted to the same data" loading=lazy><figcaption>Only the Matérn 3/2 kernel follows the drop.</figcaption></figure></section>
-<section><h2>Limits</h2><ul>
+<figure><img src="../img/gp-kernels.webp" width="1600" height="1169" alt="Four kernels fitted to the same data" loading=lazy><figcaption><strong>Figure 2.</strong> Only the Matérn 3/2 kernel follows the drop.</figcaption></figure></section>
+<section><h2>Limitations</h2><ul>
 <li>The results come from one random choice of 30 training points, so they need repeating over several.</li>
 <li>All four kernels assume the same smoothness everywhere, which this curve does not have.</li>
-<li>A natural next step is to model the difference from a physics-based baseline, so that the data only has to explain the crisis.</li></ul></section>
-<div class="next"><a href="../index.html#projects">All projects</a><a href="f1-predictor.html">Next: Formula 1 race forecasting</a></div></main>
-<footer><div class="wrap"><span class="name">Reilly Howlett</span><a href="mailto:rjh274@cam.ac.uk">rjh274@cam.ac.uk</a><a href="https://www.linkedin.com/in/reilly-howlett-09191b251/">LinkedIn</a><a href="https://github.com/Reilly66">GitHub</a></div></footer>
+<li>A natural next step is to model the difference from a physics-based baseline, so that the data only has to explain the crisis.</li></ul></section></main>
+<footer class="border-top"><div class="container-lg py-3 small text-body-secondary">Reilly Howlett, Cambridge, UK. Last updated December 2026.</div></footer>
 </body>
 </html>

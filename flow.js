@@ -103,7 +103,7 @@ else {
     canvas.width = W * dpr; canvas.height = H * dpr;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Turn the picture so the stream is horizontal and the foil pitches nose up
-    const k = Math.min(W / 1.75, H / 0.95), ox = W / 2, oy = H * 0.52;
+    const k = Math.min(W / 1.75, H / 0.95), ox = W / 2, oy = H * 0.5;
     const px = (x, y) => [ox + k * ((x - 0.5) * S.vx + y * S.vy), oy - k * (-(x - 0.5) * S.vy + y * S.vx)];
     const back = (X, Y) => { const a = (X - ox) / k, b = (oy - Y) / k; return [0.5 + a * S.vx - b * S.vy, a * S.vy + b * S.vx]; };
     const css = getComputedStyle(canvas), gap = H / 19;

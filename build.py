@@ -1,5 +1,8 @@
 """Builds the site: python3 build.py writes index.html and projects/*.html."""
+import re
+from datetime import date
 from pathlib import Path
+
 from PIL import Image
 
 ROOT = Path(__file__).parent
@@ -20,10 +23,17 @@ def fig(name, alt, caption):
 def table(head, rows):
     h = "".join(f"<th scope=col>{c}</th>" for c in head)
     b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
-    return f'<div class="scroll"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
+    return f'<div class="table-responsive"><table class="table table-sm"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 
 
-def page(title, desc, body, up=""):
+def page(title, desc, body, up="", active="home", math=False, script=""):
+    def nav(key, href, text):
+        on = ' active" aria-current="page' if key == active else ""
+        return f'<li class="nav-item"><a class="nav-link{on}" href="{up}{href}">{text}</a></li>'
+    katex = """
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body)"></script>""" if math else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,43 +43,47 @@ def page(title, desc, body, up=""):
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b45c4'/%3E%3Cpath d='M4 18C6 10 16 10 28 20 18 20 8 23 4 18' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@650&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="{up}style.css">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="{up}style.css">{katex}
 </head>
 <body>
-<header class="top"><div class="wrap">
-<nav aria-label="Main"><a class="name" href="{up}index.html">Reilly Howlett</a><a href="{up}index.html#projects">Projects</a><a href="{up}index.html#about">About</a><a href="{up}cv/Reilly_Howlett_CV.pdf">CV</a></nav>
+<nav class="navbar navbar-expand border-bottom" aria-label="Main"><div class="container-lg flex-wrap">
+<a class="navbar-brand" href="{up}index.html">Reilly Howlett</a>
+<ul class="navbar-nav">{nav("home", "index.html", "Home")}{nav("projects", "projects/index.html", "Projects")}<li class="nav-item"><a class="nav-link" href="{up}cv/Reilly_Howlett_CV.pdf">CV</a></li></ul>
+</div></nav>
 {body}
-<footer><div class="wrap"><span class="name">Reilly Howlett</span><a href="mailto:{MAIL}">{MAIL}</a><a href="{LINKEDIN}">LinkedIn</a><a href="{GH}">GitHub</a></div></footer>
-</body>
+<footer class="border-top"><div class="container-lg py-3 small text-body-secondary">Reilly Howlett, Cambridge, UK. Last updated {date.today():%B %Y}.</div></footer>
+{script}</body>
 </html>
 """
 
 
 PROJECTS = [
     dict(
+        script='<script src="../flow.js"></script>\n',
         slug="airfoil", title="Airfoil panel method", image="airfoil-streamlines",
         alt="Streamlines passing around a cambered airfoil at 8 degrees angle of attack",
         tools="Python, NumPy, Matplotlib, pytest",
-        short="A 2D aerodynamics solver that predicts surface pressure and lift for any NACA 4-digit airfoil. Its lift is within 0.13% of an exact solution at 200 panels.",
-        lead="A 2D solver for ideal flow around airfoils. Give it a NACA 4-digit code and an angle of attack, and it returns the surface pressure, lift, pitching moment and flow field.",
-        facts=[("0.13%", "lift error against an exact solution, 200 panels"), ("1.012 × 2π", "lift slope of a 1% thick foil; thin-airfoil theory gives 2π"), ("16", "automated tests")],
+        short="A 2D aerodynamics solver that predicts surface pressure and lift for any NACA 4-digit airfoil. With 200 panels the lift is within 0.13% of an exact solution.",
+        lead="A 2D solver for ideal flow around airfoils. Given a NACA 4-digit code and an angle of attack, it returns the surface pressure, lift, pitching moment and flow field.",
         body=f"""
 <section><h2>Method</h2>
 <p>For inviscid, incompressible flow the velocity potential satisfies Laplace's equation. It is linear, so simple flows can be added together. The solver splits the surface into straight panels, gives each one a source strength and gives all of them one shared vortex strength (the Hess–Smith method).</p>
 <p>That leaves N + 1 unknowns. N equations say that no air passes through any panel. The last is the <strong>Kutta condition</strong>: air leaves the trailing edge smoothly, so the speeds on the two panels that meet there are equal.</p>
-<p class="eq">C<sub>p</sub> = 1 − V<sub>t</sub>², &nbsp; C<sub>l</sub> = 2Γ</p>
+<p>For unit chord and unit freestream speed, the surface pressure and lift follow from the tangential velocity and the total circulation:</p>\\[ C_p = 1 - V_t^2, \\qquad C_l = 2\\Gamma \\]
 <p>The first version used sources alone. It reproduced the exact pressure on a cylinder, but gave almost no lift at any angle, because sources carry no circulation. Adding the vortex strength fixed that.</p></section>
+<section><h2>Interactive version</h2>
+<p>This is a JavaScript port of the solver, running in the page with 80 panels on a NACA 2412.</p>
+<figure><canvas id="flow" role="img" aria-label="Streamlines around a NACA 2412 airfoil at the chosen angle of attack"></canvas>
+<div class="d-flex flex-wrap align-items-center gap-3 mt-2"><label for="alpha">Angle of attack</label><input id="alpha" class="form-range" type="range" min="-6" max="12" step="0.5" value="6"><span><output id="alpha-out" for="alpha"></output>, C<sub>l</sub> = <output id="cl-out" for="alpha"></output></span></div>
+<figcaption>Streamlines around a NACA 2412. The flow is inviscid, so the model does not stall.</figcaption></figure></section>
 <section><h2>Results</h2>
 {fig("airfoil-cp", "Surface pressure coefficient for two airfoils at 5 degrees", "Surface pressure for a symmetric and a cambered foil.")}
 {table(["Check", "Theory", "Solver"], [["Lift slope, NACA 0001", "2π", "1.012 × 2π"], ["Lift slope, NACA 0012", "2π (zero thickness)", "1.10 × 2π"], ["Zero-lift angle, NACA 2412", "−2.08°", "−2.14°"], ["Moment at zero angle, NACA 2412", "−0.053", "−0.055"], ["Drag at 5°", "0", "within ±0.0002"]])}
 <p>Lift is calculated twice, from circulation and by adding up the surface pressure. The two agree only as the panels are refined, which makes the comparison a useful error check.</p>
 {fig("airfoil-convergence", "Lift error falling as the number of panels increases", "Error against a Kármán–Trefftz foil, whose lift is known exactly.")}</section>
-<section><h2>Limits</h2><ul>
+<section><h2>Limitations</h2><ul>
 <li>There is no boundary layer, so it cannot predict stall or real drag.</li>
 <li>It applies only at low Mach numbers.</li>
 <li>Pressure on the last panels at the trailing edge converges slowly.</li>
@@ -78,28 +92,27 @@ PROJECTS = [
         slug="frame-fea", title="2D frame finite element solver", image="fea-portal",
         alt="Portal frame model, its deflected shape and its bending moment diagram",
         tools="Python, NumPy, Matplotlib", repo=f"{GH}/2D-Frame-FEA",
-        short="A structural solver built from the stiffness matrix up, checked against closed-form beam theory, then used to analyse a truss bridge I designed and built.",
+        short="A finite element solver for plane frames using Euler&ndash;Bernoulli beam elements, checked against closed-form solutions and used to analyse an aluminium truss bridge from a first-year design course.",
         lead="A structural solver for 2D frames, built to understand what commercial FEA packages do internally, then applied to a truss bridge from my first-year design course.",
-        facts=[("< 10⁻¹²", "relative error against closed-form beam solutions"), ("3", "rigid-body modes correctly give zero force"), ("6 × 6", "element stiffness: axial plus bending")],
         body=f"""
 <section><h2>Method</h2>
 <p>Each member combines a bar, which carries axial load, with an Euler–Bernoulli beam, which carries bending. Every node has three degrees of freedom: two displacements and a rotation. Each element's stiffness is rotated into global axes and added into one matrix.</p>
-<p class="eq">K d = f</p>
+\\[ \\mathbf{{K}}\\,\\mathbf{{d}} = \\mathbf{{f}} \\]
 <p>The solver partitions free and fixed degrees of freedom, solves for the displacements, then recovers reactions, internal forces, bending moments and stresses. It handles point loads, distributed loads and support settlement, and runs a first Euler buckling check.</p>
 {fig("fea-portal", "Portal frame model, deflected shape and bending moment", "A fixed-base steel portal frame under a 4 kN/m distributed load and a 10 kN sideways load.")}</section>
-<section><h2>Checks</h2>
+<section><h2>Validation</h2>
 {table(["Case", "Exact result", "Relative error"], [["Cantilever tip deflection", "PL³/3EI", "< 10⁻¹²"], ["Cantilever tip rotation", "PL²/2EI", "< 10⁻¹²"], ["Simply supported, central load", "PL³/48EI", "< 10⁻¹²"], ["Simply supported, distributed load", "5wL⁴/384EI", "< 10⁻¹²"]])}
 <p>The solver also confirms that the stiffness matrix is symmetric, that rigid-body motion produces no force, and that every element and the whole structure are in equilibrium.</p></section>
-<section><h2>The bridge it was used on</h2>
+<section><h2>Application to a truss bridge</h2>
 <p>The brief for my first-year structural design course was an aluminium bridge spanning 1 m and carrying 7 kN. Two of us designed a trapezoidal truss, then cut, drilled and riveted it ourselves.</p>
 {fig("bridge", "The riveted aluminium truss bridge on a workshop bench", "The finished bridge. The gusset plates join angle sections with rivets.")}
 <p>Hand calculations by the method of joints match the solver to the precision shown. The top chord carries the largest compression, so it governs buckling.</p>
 {fig("fea-truss", "Member forces in one side truss", "Member forces in kN for one side truss, carrying half the design load.")}
-<h3>It carried very little load, and why</h3><ul>
+<h3>Load test</h3><p>The bridge carried very little load in testing, for two reasons:</p><ul>
 <li>The plate that introduced the load buckled locally before the load reached the truss.</li>
 <li>The bottom chord was two bars riveted together at the loaded joint, so they rotated about the rivets. It is a tension member and cannot buckle, so it should have been one continuous bar.</li></ul>
-<p>The member forces were right. The joints and the load path were not. A structure is only as strong as its weakest load path, so those details need as much care as the main members.</p></section>
-<section><h2>Limits</h2><ul>
+<p>The analysis covered the main members but not the joints or the load introduction, which is where the bridge failed.</p></section>
+<section><h2>Limitations</h2><ul>
 <li>Linear elastic, with small displacements only.</li>
 <li>Euler–Bernoulli beams ignore shear deformation, so short, deep members would come out too stiff.</li>
 <li>The buckling check treats each member as pinned at both ends. It is a screening check, not a frame stability analysis.</li></ul></section>"""),
@@ -108,12 +121,11 @@ PROJECTS = [
         alt="Brake disc temperatures rising over ten laps and then cooling",
         tools="Python, NumPy, pytest",
         short="A finite-volume model of brake disc temperature through repeated stops, with convection, radiation and conduction into the hub.",
-        lead="How hot does a brake disc get over ten laps, and where does the heat go? This finite-volume model follows disc temperature through braking and cooling.",
-        facts=[("755 °C", "peak temperature in the synthetic ten-lap case"), ("538 °C", "radiation overtakes convection above this at 50 km/h"), ("95", "automated tests")],
+        lead="A finite-volume model that predicts the temperature of a brake disc over time for a given braking scenario and airflow, and where the heat goes.",
         body=f"""
 <section><h2>Method</h2>
 <p>The disc is divided into finite volumes, either through its thickness or along its radius. Each volume balances heat stored against heat conducted, convected and radiated.</p>
-<p class="eq">ρ c<sub>p</sub>(T) ∂T/∂t = ∇·(k(T) ∇T) + sources − losses</p><ul>
+\\[ \\rho\\, c_p(T)\\, \\frac{{\\partial T}}{{\\partial t}} = \\nabla \\cdot \\big( k(T)\\, \\nabla T \\big) + \\dot q \\]<ul>
 <li><strong>Time stepping:</strong> forward Euler, backward Euler or Crank–Nicolson.</li>
 <li><strong>Linear solve:</strong> the Thomas algorithm, which exploits the tridiagonal matrix.</li>
 <li><strong>Radiation:</strong> Newton iteration on the T⁴ term at every implicit step.</li>
@@ -121,13 +133,13 @@ PROJECTS = [
 <p>The numerical methods are implemented in the project instead of being called from a solver library. SciPy appears only in the tests, as an independent reference.</p></section>
 <section><h2>Results</h2>
 {fig("brake-temperatures", "Disc and hub temperatures over ten laps", "Ten laps of a synthetic lap trace. The disc approaches a repeating cycle while the hub is still warming.")}
-{fig("brake-heat", "Breakdown of heat flows from the disc", "Where the heat goes. Radiation's share climbs with temperature until it is the largest loss.")}
-<p>Over that run radiation carried away about 330 kJ, against 263 kJ by convection. In a single stop from 100 km/h, where the disc peaks at 185 °C, convection removes about five times as much as radiation.</p></section>
-<section><h2>Checks</h2><ul>
+{fig("brake-heat", "Breakdown of heat flows from the disc", "Heat input, heat losses and the share lost by radiation over the same run.")}
+<p>The peak temperature over the ten laps is 755 °C. At 50 km/h, radiation overtakes convection above about 538 °C. Over that run radiation carried away about 330 kJ, against 263 kJ by convection. In a single stop from 100 km/h, where the disc peaks at 185 °C, convection removes about five times as much as radiation.</p></section>
+<section><h2>Verification</h2><p>The project has 95 automated tests. The main results are:</p><ul>
 <li>Second-order accuracy in space against the exact solution for constant heat flux into a thick solid.</li>
 <li>First-order accuracy in time for backward Euler and second-order for Crank–Nicolson, as theory predicts.</li>
 <li>An energy balance that closes to round-off in both example runs.</li></ul></section>
-<section><h2>Limits</h2><ul>
+<section><h2>Limitations</h2><ul>
 <li>The geometry and vehicle are representative Formula Student values, not measurements, and the lap is synthetic.</li>
 <li>The contact resistance between disc and hub is a placeholder with no data behind it.</li>
 <li>It has not been compared with a real disc. A thermocouple test would be the next step.</li></ul></section>"""),
@@ -135,21 +147,20 @@ PROJECTS = [
         slug="drag-surrogate", title="Gaussian process model of sphere drag", image="gp-uncertainty",
         alt="Gaussian process fits to sphere drag with uncertainty bands",
         tools="Python, scikit-learn, NumPy",
-        short="How well can a statistical model learn a drag curve from 30 noisy points, and does it know when it is wrong? A study of the drag crisis.",
-        lead="How well can a Gaussian process recover a sphere's drag curve from 30 noisy measurements, and does it know where it fails?",
-        facts=[("0.040", "RMS error in log₁₀ C<sub>D</sub>, best kernel (from 0.083)"), ("28%", "of the drag crisis inside the first model's true ±2σ band"), ("30", "training points over seven decades of Re")],
+        short="A Gaussian process fitted to 30 noisy samples of sphere drag over seven decades of Reynolds number, with a study of why it fails at the drag crisis.",
+        lead="This project tests how well a Gaussian process can recover the drag curve of a sphere from 30 noisy measurements, and whether its uncertainty estimate is reliable where the fit is poor.",
         body=f"""
-<section><h2>The question</h2>
+<section><h2>Data</h2>
 <p>A sphere's drag coefficient falls smoothly over most Reynolds numbers, then drops about fourfold near Re = 3 × 10⁵ as the boundary layer turns turbulent. That is the drag crisis. The data comes from a published correlation (Morrison, 2013) with known noise added, so every prediction can be checked against the truth.</p></section>
-<section><h2>What went wrong first</h2>
-<p>A standard RBF kernel cut straight through the crisis, yet its 95% band still held 97% of the true curve. The learned noise explained why: 0.113, against the 0.05 that was actually added. The model was treating physics as noise.</p>
+<section><h2>Failure at the drag crisis</h2>
+<p>A standard RBF kernel cut straight through the crisis, yet its 95% band still held 97% of the true curve. The learned noise explained why: 0.113, against the 0.05 that was actually added. The model was fitting the crisis as if it were measurement noise.</p>
 <p>Refitting without the crisis points brought the learned noise back to 0.052. Removing the noise term from the original band cut its coverage of the crisis from 78% to 28%.</p>
-{fig("gp-uncertainty", "Total and latent uncertainty with and without the crisis data", "Light band: total uncertainty. Dark band: uncertainty in the curve itself. The model is not unsure about the crisis, it is wrong about it.")}</section>
-<section><h2>Choosing a better kernel</h2>
+{fig("gp-uncertainty", "Total and latent uncertainty with and without the crisis data", "Light band: total uncertainty. Dark band: uncertainty in the curve itself.")}</section>
+<section><h2>Kernel comparison</h2>
 {table(["Kernel", "Learned noise", "RMS error", "±2σ coverage of true curve"], [["Matérn 3/2", "0.063", "0.040", "97%"], ["Matérn 5/2", "0.110", "0.073", "88%"], ["RBF", "0.113", "0.083", "87%"], ["Rational quadratic", "0.113", "0.083", "87%"]])}
 <p>Errors are in log₁₀ C<sub>D</sub>. Matérn 3/2 functions can be differentiated only once, so they can bend sharply. The cost is some false wiggle on the flat part of the curve.</p>
 {fig("gp-kernels", "Four kernels fitted to the same data", "Only the Matérn 3/2 kernel follows the drop.")}</section>
-<section><h2>Limits</h2><ul>
+<section><h2>Limitations</h2><ul>
 <li>The results come from one random choice of 30 training points, so they need repeating over several.</li>
 <li>All four kernels assume the same smoothness everywhere, which this curve does not have.</li>
 <li>A natural next step is to model the difference from a physics-based baseline, so that the data only has to explain the crisis.</li></ul></section>"""),
@@ -157,9 +168,8 @@ PROJECTS = [
         slug="f1-predictor", title="Formula 1 race forecasting", image="f1-rps",
         alt="Forecast error of six models with confidence intervals",
         tools="Python, NumPy, pandas, scikit-learn", repo=f"{GH}/F1-Predictor",
-        short="Probabilistic race forecasts, tested the way they would be used. The honest finding: none of the models demonstrably beats the starting grid.",
-        lead="A pipeline that turns timing data into the probability of each driver finishing in each position, then tests whether those forecasts are any good.",
-        facts=[("10", "race weekends, each predicted only from earlier data"), ("0.121", "ranked probability score, best model"), ("0.125", "the same score using the starting grid alone")],
+        short="Probabilistic forecasts of finishing position, evaluated on ten race weekends. None of the models is shown to beat a baseline that uses the starting grid alone.",
+        lead="A pipeline that turns timing data into the probability of each driver finishing in each position, with an evaluation against simple baselines and prediction-market prices.",
         body=f"""
 <section><h2>Method</h2><ol>
 <li><strong>Retirements:</strong> two logistic regressions, for mechanical failures and for incidents.</li>
@@ -167,13 +177,13 @@ PROJECTS = [
 <li><strong>Simulation:</strong> 20,000 simulated finishing orders give a full table of probabilities, in which each driver and each position sums to 1.</li></ol></section>
 <section><h2>Results</h2>
 {fig("f1-rps", "Ranked probability score by model with 95 percent intervals", "Lower is better. The best model's lead over the grid is well inside the uncertainty.")}
-<p>The best model leads the grid by 0.004, with a 95% interval from 0.010 better to 0.002 worse. That is not evidence of an improvement. A small neural network did clearly worse, which points to too little data and not too simple a model.</p>
+<p>The best model scores 0.121 against 0.125 for the grid, a lead of 0.004 with a 95% interval from 0.010 better to 0.002 worse. That is not evidence of an improvement. A small neural network did clearly worse, which points to too little data and not too simple a model.</p>
 {fig("f1-market", "Model win probability against market win probability", "Against prediction-market prices, the model spreads its probability too thinly. The market was clearly better.")}</section>
-<section><h2>Getting the test right</h2><ul>
-<li><strong>No hindsight:</strong> every feature uses only information timestamped before the session it predicts.</li>
-<li><strong>A score that suits the problem:</strong> finishing position is ordered, so the ranked probability score penalises a forecast by how far out it was.</li>
-<li><strong>Honest uncertainty:</strong> intervals resample whole weekends, because twenty drivers in one race are not twenty independent results.</li></ul></section>
-<section><h2>Limits</h2><ul>
+<section><h2>Evaluation method</h2><ul>
+<li><strong>Data leakage:</strong> every feature uses only information timestamped before the session it predicts.</li>
+<li><strong>Metric:</strong> finishing position is ordered, so the ranked probability score penalises a forecast by how far out it was.</li>
+<li><strong>Uncertainty:</strong> intervals resample whole weekends, because twenty drivers in one race are not twenty independent results.</li></ul></section>
+<section><h2>Limitations</h2><ul>
 <li>Ten test weekends is a small sample.</li>
 <li>The 2026 rules reset car performance, so older seasons say little about current pace.</li></ul></section>"""),
     dict(
@@ -182,58 +192,64 @@ PROJECTS = [
         tools="Python, NumPy, Bokeh, Environment Agency data",
         short="First-year coursework that reads live river levels from across England and ranks the towns most at risk of flooding.",
         lead="First-year computing coursework that reads live river levels from across England and ranks towns by their risk of flooding.",
-        facts=[("2,202", "stations with usable readings on 28 December 2026"), ("1,763", "towns ranked"), ("15", "towns above their typical range that day")],
         body=f"""
 <section><h2>Method</h2><ul>
 <li><strong>Clean:</strong> drop stations whose typical range is missing or inconsistent.</li>
 <li><strong>Compare:</strong> scale each level by its station's typical range, so a small stream and the Thames can be compared.</li>
 <li><strong>Trend:</strong> fit a polynomial to the last four days and use its gradient to see whether the river is rising.</li>
 <li><strong>Rank:</strong> combine level and trend for each town, then standardise the scores so that unusual towns stand out.</li></ul>
-{fig("flood-map", "River levels by town", "A snapshot made with the project's functions. Colour shows how far each town's average level is above the top of its typical range.")}</section>
-<section><h2>Who did what</h2>
+{fig("flood-map", "River levels by town", "A snapshot made with the project's functions. It covers 1,763 towns and 2,202 stations on 28 December 2026, when 15 towns were above their typical range.")}</section>
+<section><h2>Contributions</h2>
 <p>The course supplied the starting framework, including the code that downloads the data. My lab partner and I each wrote our own version of the modules to the same interface, so the two could be combined. The work described here is mine. I wrote it in a functional style, building each step from maps, filters and sorts.</p></section>
-<section><h2>Limits</h2><ul>
+<section><h2>Limitations</h2><ul>
 <li>The weight given to the trend was chosen by judgement, not fitted to past floods.</li>
 <li>A fourth-order polynomial is least reliable at the end of its range, which is where the gradient is taken.</li>
 <li>It uses river levels only, with no rainfall or forecast. It is coursework, not a warning service.</li></ul></section>"""),
 ]
 
 
+def listing(up=""):
+    rows = "".join(f"""<div class="row project"><div class="col-sm-4 col-md-3"><a href="{up}projects/{p['slug']}.html" tabindex="-1" aria-hidden="true">{img(p['image'], p['alt'], up)}</a></div>
+<div class="col-sm-8 col-md-9"><h3><a href="{up}projects/{p['slug']}.html">{p['title']}</a></h3><p>{p['short']}</p>
+<p class="small text-body-secondary mb-0">{p['tools']}{f' &middot; <a href="{p["repo"]}">Code</a>' if p.get("repo") else ""}</p></div></div>""" for p in PROJECTS)
+    return rows
+
+
 def index():
-    items = "".join(f"""<article class="item"><div><h3><a href="projects/{p['slug']}.html">{p['title']}</a></h3>
-<p>{p['short']}</p><p class="tools">{p['tools']}</p><a href="projects/{p['slug']}.html">Read about the {p['title'][0].lower() + p['title'][1:] if not p['title'].startswith(('2D', 'Formula', 'Gaussian')) else p['title']}</a></div>
-<a href="projects/{p['slug']}.html" tabindex="-1" aria-hidden="true">{img(p['image'], p['alt'])}</a></article>""" for p in PROJECTS)
-    body = f"""<div class="hero"><h1>Engineering models, checked against theory</h1>
-<p>I'm a second-year engineer at Trinity College, Cambridge. I build simulation and data tools for structures, heat transfer and aerodynamics, and I like to know how wrong they are.</p>
-<div class="links"><a class="main" href="#projects">See the projects</a><a href="cv/Reilly_Howlett_CV.pdf">Download CV (PDF)</a><a href="{GH}">GitHub</a></div></div></div>
-<canvas id="flow" role="img" aria-label="Streamlines around a NACA 2412 airfoil, recalculated as the angle of attack changes"></canvas>
-<div class="wrap dial"><label for="alpha">Angle of attack <input id="alpha" type="range" min="-6" max="12" step="0.5" value="6"></label><b id="alpha-out">6.0°</b><label>Lift coefficient <b id="cl-out"></b></label><span>Solved live in your browser with my <a href="projects/airfoil.html">panel method</a>. Ideal flow, so it never stalls.</span></div></header>
-<main>
-<section id="projects"><div class="wrap"><h2>Projects</h2>{items}</div></section>
-<section class="wash"><div class="wrap two"><div><h2>Current work: Formula Student</h2>
-<p>I'm on the aerodynamics team at Full Blue Racing, Cambridge's Formula Student team. I'm designing the car's carbon-fibre sidepods in SolidWorks, shaping the airflow to the rear of the car within tight packaging limits. The next step is CFD in Ansys on a simplified full-car model.</p></div>
-<div><h2>What I'm looking for</h2><p>Research placements and engineering internships. The best way to reach me is <a href="mailto:{MAIL}">{MAIL}</a>.</p></div></div></section>
-<section id="about"><div class="wrap"><h2>About</h2><div class="two">
-<div><h3>Education</h3><p>BA/MEng Engineering, Trinity College, University of Cambridge, 2025 to 2029. Ranked 37th of 318 in first-year examinations and elected a Junior Scholar.</p><p>A-levels: A* in Mathematics, Further Mathematics and Physics, A in History.</p></div>
-<div><h3>Awards</h3><p>Top Gold, British Physics Olympiad Round 1, 2025.</p><p>Distinction, Oxford University Computing Challenge Round 2, 2023.</p></div>
-<div><h3>Skills</h3><p>Python (NumPy, pandas, scikit-learn, Matplotlib), numerical methods, finite elements, SolidWorks, Ansys CFD, Git and LaTeX.</p></div>
-<div><h3>Outside engineering</h3><p>I founded the Trinity College Poker Society and run its weekly tournaments and finances. In summer 2025 I was promoted to bar manager at a wedding venue, leading a team of three to five.</p></div></div></div></section>
-</main>
-<script src="flow.js"></script>"""
-    return page("Reilly Howlett, engineering portfolio", "Engineering portfolio of Reilly Howlett, Cambridge: finite elements, heat transfer, aerodynamics and statistical modelling.", body)
+    body = f"""<div class="container-lg py-4 py-md-5"><div class="row g-4 g-lg-5">
+<aside class="col-md-4 col-lg-3 profile"><h1>Reilly Howlett</h1>
+<p>Engineering student<br>Trinity College, University of Cambridge</p>
+<ul class="list-unstyled"><li><a href="mailto:{MAIL}">{MAIL}</a></li><li><a href="{GH}">GitHub</a></li><li><a href="{LINKEDIN}">LinkedIn</a></li><li><a href="cv/Reilly_Howlett_CV.pdf">Curriculum vitae (PDF)</a></li></ul></aside>
+<main class="col-md-8 col-lg-9">
+<p>I am a second-year undergraduate reading Engineering at Trinity College, Cambridge. My projects are mostly numerical models of structures, heat transfer and fluid flow, together with some statistical modelling.</p>
+<p>I am also on the aerodynamics team at Full Blue Racing, the university's Formula Student team, where I am designing the car's carbon-fibre sidepods in SolidWorks. The next stage is CFD in Ansys on a simplified full-car model.</p>
+<p>I am looking for research placements and engineering internships. Please get in touch by <a href="mailto:{MAIL}">email</a>.</p>
+<h2>Projects</h2>{listing()}
+<h2>Education</h2>
+<dl class="row"><dt class="col-sm-3">2025&ndash;2029</dt><dd class="col-sm-9">BA/MEng Engineering, Trinity College, University of Cambridge. Junior Scholar; ranked 37th of 318 in first-year examinations.</dd>
+<dt class="col-sm-3">2018&ndash;2025</dt><dd class="col-sm-9">The Boswells School. A-levels: Mathematics A*, Further Mathematics A*, Physics A*, History A.</dd></dl>
+<h2>Awards</h2>
+<dl class="row"><dt class="col-sm-3">2025</dt><dd class="col-sm-9">Top Gold, British Physics Olympiad Round 1</dd><dt class="col-sm-3">2023</dt><dd class="col-sm-9">Distinction, Oxford University Computing Challenge Round 2</dd></dl>
+</main></div></div>"""
+    return page("Reilly Howlett", "Reilly Howlett, engineering student at Trinity College, Cambridge. Projects in structures, heat transfer, aerodynamics and statistical modelling.", body)
+
+
+def projects_index():
+    return page("Projects | Reilly Howlett", "Engineering projects by Reilly Howlett.", f"""<main class="container-lg py-4 py-md-5"><h1>Projects</h1>{listing("../")}</main>""", "../", "projects")
 
 
 def project(i):
-    p, nxt = PROJECTS[i], PROJECTS[(i + 1) % len(PROJECTS)]
-    facts = "".join(f'<div><span class="big">{a}</span>{b}</div>' for a, b in p["facts"])
-    code = f'<a href="{p["repo"]}">View the code on GitHub</a>' if p.get("repo") else f'<a href="mailto:{MAIL}">Ask me for the code</a>'
-    body = f"""<div class="page"><h1>{p['title']}</h1><p>{p['lead']}</p></div></div></header>
-<main class="wrap body"><div class="facts">{facts}</div><p class="tools">{p['tools']}. {code}</p>{p['body']}
-<div class="next"><a href="../index.html#projects">All projects</a><a href="{nxt['slug']}.html">Next: {nxt['title']}</a></div></main>"""
-    return page(f"{p['title']}, Reilly Howlett", p["short"], body, "../")
+    p = PROJECTS[i]
+    count = iter(range(1, 99))
+    text = re.sub("<figcaption>", lambda m: f"<figcaption><strong>Figure {next(count)}.</strong> ", p["body"])
+    code = f' &middot; <a href="{p["repo"]}">Source code</a>' if p.get("repo") else ""
+    body = f"""<main class="container-lg article py-4 py-md-5"><nav aria-label="Breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="index.html">Projects</a></li><li class="breadcrumb-item active" aria-current="page">{p['title']}</li></ol></nav>
+<h1>{p['title']}</h1><p class="small text-body-secondary">{p['tools']}{code}</p><p>{p['lead']}</p>{text}</main>"""
+    return page(f"{p['title']} | Reilly Howlett", p["short"], body, "../", "projects", True, p.get("script", ""))
 
 
 (ROOT / "projects").mkdir(exist_ok=True)
 (ROOT / "index.html").write_text(index())
+(ROOT / "projects/index.html").write_text(projects_index())
 for i, p in enumerate(PROJECTS):
     (ROOT / f"projects/{p['slug']}.html").write_text(project(i))
