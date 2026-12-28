@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reilly Howlett, engineering portfolio</title>
+<meta name="description" content="Engineering portfolio of Reilly Howlett, Cambridge: finite elements, heat transfer, aerodynamics and statistical modelling.">
+<meta property="og:title" content="Reilly Howlett, engineering portfolio">
+<meta property="og:description" content="Engineering portfolio of Reilly Howlett, Cambridge: finite elements, heat transfer, aerodynamics and statistical modelling.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b45c4'/%3E%3Cpath d='M4 18C6 10 16 10 28 20 18 20 8 23 4 18' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@650&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<nav aria-label="Main"><a class="name" href="index.html">Reilly Howlett</a><a href="index.html#projects">Projects</a><a href="index.html#about">About</a><a href="cv/Reilly_Howlett_CV.pdf">CV</a></nav>
+<div class="hero"><h1>Engineering models, checked against theory</h1>
+<p>I'm a second-year engineer at Trinity College, Cambridge. I build simulation and data tools for structures, heat transfer and aerodynamics, and I like to know how wrong they are.</p>
+<div class="links"><a class="main" href="#projects">See the projects</a><a href="cv/Reilly_Howlett_CV.pdf">Download CV (PDF)</a><a href="https://github.com/Reilly66">GitHub</a></div></div></div>
+<canvas id="flow" role="img" aria-label="Streamlines around a NACA 2412 airfoil, recalculated as the angle of attack changes"></canvas>
+<div class="wrap dial"><label for="alpha">Angle of attack <input id="alpha" type="range" min="-6" max="12" step="0.5" value="6"></label><b id="alpha-out">6.0°</b><label>Lift coefficient <b id="cl-out"></b></label><span>Solved live in your browser with my <a href="projects/airfoil.html">panel method</a>. Ideal flow, so it never stalls.</span></div></header>
+<main>
+<section id="projects"><div class="wrap"><h2>Projects</h2><article class="item"><div><h3><a href="projects/airfoil.html">Airfoil panel method</a></h3>
+<p>A 2D aerodynamics solver that predicts surface pressure and lift for any NACA 4-digit airfoil. Its lift is within 0.13% of an exact solution at 200 panels.</p><p class="tools">Python, NumPy, Matplotlib, pytest</p><a href="projects/airfoil.html">Read about the airfoil panel method</a></div>
+<a href="projects/airfoil.html" tabindex="-1" aria-hidden="true"><img src="img/airfoil-streamlines.webp" width="1600" height="1040" alt="Streamlines passing around a cambered airfoil at 8 degrees angle of attack" loading=lazy></a></article><article class="item"><div><h3><a href="projects/frame-fea.html">2D frame finite element solver</a></h3>
+<p>A structural solver built from the stiffness matrix up, checked against closed-form beam theory, then used to analyse a truss bridge I designed and built.</p><p class="tools">Python, NumPy, Matplotlib</p><a href="projects/frame-fea.html">Read about the 2D frame finite element solver</a></div>
+<a href="projects/frame-fea.html" tabindex="-1" aria-hidden="true"><img src="img/fea-portal.webp" width="1600" height="543" alt="Portal frame model, its deflected shape and its bending moment diagram" loading=lazy></a></article><article class="item"><div><h3><a href="projects/brake-disc.html">Transient brake disc thermal model</a></h3>
+<p>A finite-volume model of brake disc temperature through repeated stops, with convection, radiation and conduction into the hub.</p><p class="tools">Python, NumPy, pytest</p><a href="projects/brake-disc.html">Read about the transient brake disc thermal model</a></div>
+<a href="projects/brake-disc.html" tabindex="-1" aria-hidden="true"><img src="img/brake-temperatures.webp" width="1260" height="672" alt="Brake disc temperatures rising over ten laps and then cooling" loading=lazy></a></article><article class="item"><div><h3><a href="projects/drag-surrogate.html">Gaussian process model of sphere drag</a></h3>
+<p>How well can a statistical model learn a drag curve from 30 noisy points, and does it know when it is wrong? A study of the drag crisis.</p><p class="tools">Python, scikit-learn, NumPy</p><a href="projects/drag-surrogate.html">Read about the Gaussian process model of sphere drag</a></div>
+<a href="projects/drag-surrogate.html" tabindex="-1" aria-hidden="true"><img src="img/gp-uncertainty.webp" width="1600" height="642" alt="Gaussian process fits to sphere drag with uncertainty bands" loading=lazy></a></article><article class="item"><div><h3><a href="projects/f1-predictor.html">Formula 1 race forecasting</a></h3>
+<p>Probabilistic race forecasts, tested the way they would be used. The honest finding: none of the models demonstrably beats the starting grid.</p><p class="tools">Python, NumPy, pandas, scikit-learn</p><a href="projects/f1-predictor.html">Read about the Formula 1 race forecasting</a></div>
+<a href="projects/f1-predictor.html" tabindex="-1" aria-hidden="true"><img src="img/f1-rps.webp" width="1136" height="755" alt="Forecast error of six models with confidence intervals" loading=lazy></a></article><article class="item"><div><h3><a href="projects/flood-warning.html">Flood warning software</a></h3>
+<p>First-year coursework that reads live river levels from across England and ranks the towns most at risk of flooding.</p><p class="tools">Python, NumPy, Bokeh, Environment Agency data</p><a href="projects/flood-warning.html">Read about the flood warning software</a></div>
+<a href="projects/flood-warning.html" tabindex="-1" aria-hidden="true"><img src="img/flood-map.webp" width="1190" height="1292" alt="Map of English towns coloured by river level relative to the normal range" loading=lazy></a></article></div></section>
+<section class="wash"><div class="wrap two"><div><h2>Current work: Formula Student</h2>
+<p>I'm on the aerodynamics team at Full Blue Racing, Cambridge's Formula Student team. I'm designing the car's carbon-fibre sidepods in SolidWorks, shaping the airflow to the rear of the car within tight packaging limits. The next step is CFD in Ansys on a simplified full-car model.</p></div>
+<div><h2>What I'm looking for</h2><p>Research placements and engineering internships. The best way to reach me is <a href="mailto:rjh274@cam.ac.uk">rjh274@cam.ac.uk</a>.</p></div></div></section>
+<section id="about"><div class="wrap"><h2>About</h2><div class="two">
+<div><h3>Education</h3><p>BA/MEng Engineering, Trinity College, University of Cambridge, 2025 to 2029. Ranked 37th of 318 in first-year examinations and elected a Junior Scholar.</p><p>A-levels: A* in Mathematics, Further Mathematics and Physics, A in History.</p></div>
+<div><h3>Awards</h3><p>Top Gold, British Physics Olympiad Round 1, 2025.</p><p>Distinction, Oxford University Computing Challenge Round 2, 2023.</p></div>
+<div><h3>Skills</h3><p>Python (NumPy, pandas, scikit-learn, Matplotlib), numerical methods, finite elements, SolidWorks, Ansys CFD, Git and LaTeX.</p></div>
+<div><h3>Outside engineering</h3><p>I founded the Trinity College Poker Society and run its weekly tournaments and finances. In summer 2025 I was promoted to bar manager at a wedding venue, leading a team of three to five.</p></div></div></div></section>
+</main>
+<script src="flow.js"></script>
+<footer><div class="wrap"><span class="name">Reilly Howlett</span><a href="mailto:rjh274@cam.ac.uk">rjh274@cam.ac.uk</a><a href="https://www.linkedin.com/in/reilly-howlett-09191b251/">LinkedIn</a><a href="https://github.com/Reilly66">GitHub</a></div></footer>
+</body>
+</html>

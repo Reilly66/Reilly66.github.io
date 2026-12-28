@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood warning software, Reilly Howlett</title>
+<meta name="description" content="First-year coursework that reads live river levels from across England and ranks the towns most at risk of flooding.">
+<meta property="og:title" content="Flood warning software, Reilly Howlett">
+<meta property="og:description" content="First-year coursework that reads live river levels from across England and ranks the towns most at risk of flooding.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b45c4'/%3E%3Cpath d='M4 18C6 10 16 10 28 20 18 20 8 23 4 18' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@650&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<nav aria-label="Main"><a class="name" href="../index.html">Reilly Howlett</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../cv/Reilly_Howlett_CV.pdf">CV</a></nav>
+<div class="page"><h1>Flood warning software</h1><p>First-year computing coursework that reads live river levels from across England and ranks towns by their risk of flooding.</p></div></div></header>
+<main class="wrap body"><div class="facts"><div><span class="big">2,202</span>stations with usable readings on 28 December 2026</div><div><span class="big">1,763</span>towns ranked</div><div><span class="big">15</span>towns above their typical range that day</div></div><p class="tools">Python, NumPy, Bokeh, Environment Agency data. <a href="mailto:rjh274@cam.ac.uk">Ask me for the code</a></p>
+<section><h2>Method</h2><ul>
+<li><strong>Clean:</strong> drop stations whose typical range is missing or inconsistent.</li>
+<li><strong>Compare:</strong> scale each level by its station's typical range, so a small stream and the Thames can be compared.</li>
+<li><strong>Trend:</strong> fit a polynomial to the last four days and use its gradient to see whether the river is rising.</li>
+<li><strong>Rank:</strong> combine level and trend for each town, then standardise the scores so that unusual towns stand out.</li></ul>
+<figure><img src="../img/flood-map.webp" width="1190" height="1292" alt="River levels by town" loading=lazy><figcaption>A snapshot made with the project's functions. Colour shows how far each town's average level is above the top of its typical range.</figcaption></figure></section>
+<section><h2>Who did what</h2>
+<p>The course supplied the starting framework, including the code that downloads the data. My lab partner and I each wrote our own version of the modules to the same interface, so the two could be combined. The work described here is mine. I wrote it in a functional style, building each step from maps, filters and sorts.</p></section>
+<section><h2>Limits</h2><ul>
+<li>The weight given to the trend was chosen by judgement, not fitted to past floods.</li>
+<li>A fourth-order polynomial is least reliable at the end of its range, which is where the gradient is taken.</li>
+<li>It uses river levels only, with no rainfall or forecast. It is coursework, not a warning service.</li></ul></section>
+<div class="next"><a href="../index.html#projects">All projects</a><a href="airfoil.html">Next: Airfoil panel method</a></div></main>
+<footer><div class="wrap"><span class="name">Reilly Howlett</span><a href="mailto:rjh274@cam.ac.uk">rjh274@cam.ac.uk</a><a href="https://www.linkedin.com/in/reilly-howlett-09191b251/">LinkedIn</a><a href="https://github.com/Reilly66">GitHub</a></div></footer>
+</body>
+</html>

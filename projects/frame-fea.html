@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2D frame finite element solver, Reilly Howlett</title>
+<meta name="description" content="A structural solver built from the stiffness matrix up, checked against closed-form beam theory, then used to analyse a truss bridge I designed and built.">
+<meta property="og:title" content="2D frame finite element solver, Reilly Howlett">
+<meta property="og:description" content="A structural solver built from the stiffness matrix up, checked against closed-form beam theory, then used to analyse a truss bridge I designed and built.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b45c4'/%3E%3Cpath d='M4 18C6 10 16 10 28 20 18 20 8 23 4 18' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@650&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<nav aria-label="Main"><a class="name" href="../index.html">Reilly Howlett</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../cv/Reilly_Howlett_CV.pdf">CV</a></nav>
+<div class="page"><h1>2D frame finite element solver</h1><p>A structural solver for 2D frames, built to understand what commercial FEA packages do internally, then applied to a truss bridge from my first-year design course.</p></div></div></header>
+<main class="wrap body"><div class="facts"><div><span class="big">< 10⁻¹²</span>relative error against closed-form beam solutions</div><div><span class="big">3</span>rigid-body modes correctly give zero force</div><div><span class="big">6 × 6</span>element stiffness: axial plus bending</div></div><p class="tools">Python, NumPy, Matplotlib. <a href="https://github.com/Reilly66/2D-Frame-FEA">View the code on GitHub</a></p>
+<section><h2>Method</h2>
+<p>Each member combines a bar, which carries axial load, with an Euler–Bernoulli beam, which carries bending. Every node has three degrees of freedom: two displacements and a rotation. Each element's stiffness is rotated into global axes and added into one matrix.</p>
+<p class="eq">K d = f</p>
+<p>The solver partitions free and fixed degrees of freedom, solves for the displacements, then recovers reactions, internal forces, bending moments and stresses. It handles point loads, distributed loads and support settlement, and runs a first Euler buckling check.</p>
+<figure><img src="../img/fea-portal.webp" width="1600" height="543" alt="Portal frame model, deflected shape and bending moment" loading=lazy><figcaption>A fixed-base steel portal frame under a 4 kN/m distributed load and a 10 kN sideways load.</figcaption></figure></section>
+<section><h2>Checks</h2>
+<div class="scroll"><table><thead><tr><th scope=col>Case</th><th scope=col>Exact result</th><th scope=col>Relative error</th></tr></thead><tbody><tr><td>Cantilever tip deflection</td><td>PL³/3EI</td><td>< 10⁻¹²</td></tr><tr><td>Cantilever tip rotation</td><td>PL²/2EI</td><td>< 10⁻¹²</td></tr><tr><td>Simply supported, central load</td><td>PL³/48EI</td><td>< 10⁻¹²</td></tr><tr><td>Simply supported, distributed load</td><td>5wL⁴/384EI</td><td>< 10⁻¹²</td></tr></tbody></table></div>
+<p>The solver also confirms that the stiffness matrix is symmetric, that rigid-body motion produces no force, and that every element and the whole structure are in equilibrium.</p></section>
+<section><h2>The bridge it was used on</h2>
+<p>The brief for my first-year structural design course was an aluminium bridge spanning 1 m and carrying 7 kN. Two of us designed a trapezoidal truss, then cut, drilled and riveted it ourselves.</p>
+<figure><img src="../img/bridge.webp" width="1400" height="1241" alt="The riveted aluminium truss bridge on a workshop bench" loading=lazy><figcaption>The finished bridge. The gusset plates join angle sections with rivets.</figcaption></figure>
+<p>Hand calculations by the method of joints match the solver to the precision shown. The top chord carries the largest compression, so it governs buckling.</p>
+<figure><img src="../img/fea-truss.webp" width="1600" height="725" alt="Member forces in one side truss" loading=lazy><figcaption>Member forces in kN for one side truss, carrying half the design load.</figcaption></figure>
+<h3>It carried very little load, and why</h3><ul>
+<li>The plate that introduced the load buckled locally before the load reached the truss.</li>
+<li>The bottom chord was two bars riveted together at the loaded joint, so they rotated about the rivets. It is a tension member and cannot buckle, so it should have been one continuous bar.</li></ul>
+<p>The member forces were right. The joints and the load path were not. A structure is only as strong as its weakest load path, so those details need as much care as the main members.</p></section>
+<section><h2>Limits</h2><ul>
+<li>Linear elastic, with small displacements only.</li>
+<li>Euler–Bernoulli beams ignore shear deformation, so short, deep members would come out too stiff.</li>
+<li>The buckling check treats each member as pinned at both ends. It is a screening check, not a frame stability analysis.</li></ul></section>
+<div class="next"><a href="../index.html#projects">All projects</a><a href="brake-disc.html">Next: Transient brake disc thermal model</a></div></main>
+<footer><div class="wrap"><span class="name">Reilly Howlett</span><a href="mailto:rjh274@cam.ac.uk">rjh274@cam.ac.uk</a><a href="https://www.linkedin.com/in/reilly-howlett-09191b251/">LinkedIn</a><a href="https://github.com/Reilly66">GitHub</a></div></footer>
+</body>
+</html>

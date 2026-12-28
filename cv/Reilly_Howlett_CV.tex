@@ -1,0 +1,154 @@
+\documentclass[10pt,a4paper]{article}
+
+% ---- ATS: make PDF text extractable/searchable (ligatures, symbols map to real Unicode) ----
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+% ---- Packages ----
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.3cm]{geometry}
+\emergencystretch=3em \hyphenpenalty=10000 \exhyphenpenalty=10000 % no split words: keeps ATS keywords intact
+\usepackage{enumitem}      % compact list control
+\usepackage{titlesec}      % section heading formatting
+\usepackage{hyperref}      % clickable email/links
+\usepackage{xcolor}
+\usepackage{tabularx}      % full-width rows for entry/date alignment
+
+% ---- Hyperlink styling + PDF metadata (read by some ATS) ----
+\hypersetup{
+    colorlinks=true,
+    urlcolor=black,
+    linkcolor=black,
+    pdftitle={Reilly Howlett - CV - Engineering},
+    pdfauthor={Reilly Howlett},
+    pdfkeywords={Engineering, Numerical Methods, Structural Analysis, Heat Transfer, Aerodynamics, FEA, CFD, CAD, SolidWorks, Python, Research}
+}
+
+% ---- Remove paragraph indent, tighten spacing ----
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+% ---- Section heading: bold caps (plain text, so ATS reads it), rule underneath ----
+\titleformat{\section}
+    {\large\bfseries}{}{0em}{\MakeUppercase}[\vspace{1pt}\hrule\vspace{2pt}]
+\titlespacing{\section}{0pt}{6pt}{3pt}
+
+% ---- Helper: a CV entry with a right-aligned date ----
+% #1 = left text (bold), #2 = right text (date/location)
+\newcommand{\cventry}[2]{%
+    \noindent\begin{tabularx}{\linewidth}{@{}X r@{}}
+        \textbf{#1} & #2 \\
+    \end{tabularx}%
+}
+
+% ---- Bullet list with tight spacing ----
+\newlist{cvitems}{itemize}{1}
+\setlist[cvitems]{
+    leftmargin=1.3em,
+    label=\textbullet,
+    itemsep=1pt,
+    topsep=2pt,
+    parsep=0pt
+}
+
+\begin{document}
+
+% ================= HEADER =================
+\begin{center}
+    {\LARGE\bfseries Reilly Howlett}\\[3pt]
+    Cambridge, UK \enspace|\enspace 
+    \href{mailto:rjh274@cam.ac.uk}{rjh274@cam.ac.uk} \enspace|\enspace
+    \href{https://www.linkedin.com/in/reilly-howlett-09191b251/}{LinkedIn} \enspace|\enspace
+    \href{https://reilly66.github.io}{reilly66.github.io}
+\end{center}
+
+% ================= EDUCATION =================
+\section{Education}
+
+\cventry{University of Cambridge (Trinity College) --- BA/MEng Engineering}{2025 -- 2029}
+\begin{cvitems}
+    \item \textbf{Predicted First Class}; \textbf{ranked 37/318} in first-year examinations (top 12\%).
+    \item \textbf{Junior Scholar} --- awarded by Trinity College for academic excellence.
+    \item \textbf{Relevant modules:} Structures, Mechanics, Materials, Thermofluids, Mathematical Methods.
+\end{cvitems}
+
+\vspace{4pt}
+\cventry{The Boswells School}{2018 -- 2025}
+\begin{cvitems}
+    \item \textbf{A-Levels (2025):} Mathematics (A*), Further Mathematics (A*), Physics (A*), History (A).
+    \item \textbf{Top Gold Award:} British Physics Olympiad Round 1 (2025) --- top 2--4\% nationally.
+    \item \textbf{Distinction:} Oxford University Computing Challenge Round 2 (2023) --- top 1\% nationally.
+    \item \textbf{GCSEs (2023):} 10 GCSEs at grade 9, 1 at grade 8.
+\end{cvitems}
+
+% ================= PROJECTS =================
+\section{Engineering Projects}
+
+\cventry{Full Blue Racing (Formula Student) --- Aerodynamics Team Member}{Oct 2026 -- Present}
+\begin{cvitems}
+    \item Designing the car's carbon-fibre sidepods in SolidWorks (CAD), shaping the aerodynamic geometry to condition rear airflow and increase downforce within packaging constraints.
+    \item Integrating the sidepod CAD into a simplified full-car model to set up CFD simulation in Ansys, ready to evaluate and iterate the design.
+\end{cvitems}
+
+\vspace{4pt}
+\cventry{2D Frame Finite Element Analysis (FEA) Solver}{2026}
+\begin{cvitems}
+    \item Built a 2D finite element analysis (FEA) solver in Python for structural analysis of frames with Euler--Bernoulli beam elements, using object-oriented programming and vectorised NumPy.
+    \item Verified against closed-form analytical solutions (errors below $10^{-12}$) and automated equilibrium and stiffness-matrix checks.
+\end{cvitems}
+
+\vspace{4pt}
+\cventry{Transient Brake Disc Thermal Model}{2026}
+\begin{cvitems}
+    \item Developed a Python finite-volume model of disc temperature through a braking cycle, combining conduction, forced convection, radiation and conduction into the hub.
+    \item Verified against analytical solutions with an automated test suite; energy balance closes to round-off.
+\end{cvitems}
+
+\vspace{4pt}
+\cventry{Gaussian Process Surrogate for Sphere Drag}{2026}
+\begin{cvitems}
+    \item Modelled the drag coefficient of a sphere over seven decades of Reynolds number from 30 noisy samples, and diagnosed why a standard kernel fails at the drag crisis.
+    \item Compared four kernels: a Mat\'ern 3/2 kernel halved the error and restored calibrated uncertainty.
+\end{cvitems}
+
+\vspace{4pt}
+\cventry{Flood Warning Software (Part IA coursework)}{2026}
+\begin{cvitems}
+    \item Extended a course framework to rank English towns by flood risk from live Environment Agency river levels, using polynomial trends and standardised scores, with results on an interactive map.
+\end{cvitems}
+
+\vspace{4pt}
+\cventry{Kaggle Data Science Competitions}{}
+\begin{cvitems}
+    \item Implemented linear and logistic regression from first principles in NumPy, using vectorised gradient descent to find the MLE.
+\end{cvitems}
+
+% ================= WORK EXPERIENCE =================
+\section{Work Experience}
+
+\cventry{Bar Manager --- Wedding Venue}{Summer 2025}
+\begin{cvitems}
+    \item Promoted from bar staff to bar manager; led 3--5 staff serving 100--150 guests per event.
+\end{cvitems}
+
+% ================= LEADERSHIP =================
+\section{Leadership and Activities}
+
+\cventry{Trinity College Poker Society --- Founder, Secretary and Treasurer}{}
+\begin{cvitems}
+    \item Founded the society and grew active membership to 25--30; organise weekly (often twice-weekly) tournaments, managing all finances, budgeting and event logistics under time constraints.
+\end{cvitems}
+
+% ================= SKILLS =================
+\section{Skills and Interests}
+\begin{cvitems}
+    \item \textbf{CAD and Design:} SolidWorks 3D CAD and component design (Formula Student sidepod).
+    \item \textbf{Simulation and Analysis:} FEA, CFD (Ansys), heat transfer, structural analysis, statistical modelling.
+    \item \textbf{Programming:} Python (NumPy, Pandas, scikit-learn, Matplotlib), Git and GitHub, object-oriented programming, numerical methods, LaTeX.
+    \item \textbf{Languages:} English (Native), Spanish (B1), German (B1).
+    \item \textbf{Interests:} Motorsport, poker and probability-based strategy games.
+\end{cvitems}
+
+\end{document}
