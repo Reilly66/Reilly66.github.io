@@ -20,7 +20,7 @@
 <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li><li class="nav-item"><a class="nav-link active" aria-current="page" href="../projects/index.html">Projects</a></li><li class="nav-item"><a class="nav-link" href="../cv/Reilly_Howlett_CV.pdf">CV</a></li></ul>
 </div></nav>
 <main class="container-lg article py-4 py-md-5"><nav aria-label="Breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="index.html">Projects</a></li><li class="breadcrumb-item active" aria-current="page">Airfoil panel method</li></ol></nav>
-<h1>Airfoil panel method</h1><p class="small text-body-secondary">Python, NumPy, Matplotlib, pytest</p><p>A 2D solver for ideal flow around airfoils. Given a NACA 4-digit code and an angle of attack, it returns the surface pressure, lift, pitching moment and flow field.</p>
+<h1>Airfoil panel method</h1><p class="small text-body-secondary">Personal project, December 2026<br>Python, NumPy, Matplotlib, pytest</p><p>A 2D solver for ideal flow around airfoils. Given a NACA 4-digit code and an angle of attack, it returns the surface pressure, lift, pitching moment and flow field.</p>
 <section><h2>Method</h2>
 <p>For inviscid, incompressible flow the velocity potential satisfies Laplace's equation. It is linear, so simple flows can be added together. The solver splits the surface into straight panels, gives each one a source strength and gives all of them one shared vortex strength (the Hess–Smith method).</p>
 <p>That leaves N + 1 unknowns. N equations say that no air passes through any panel. The last is the <strong>Kutta condition</strong>: air leaves the trailing edge smoothly, so the speeds on the two panels that meet there are equal.</p>

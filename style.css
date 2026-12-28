@@ -8,7 +8,7 @@ img{max-width:100%;height:auto}
 .profile h1{font-size:1.5rem}
 main p,main li,dd{line-height:1.6}
 .project{padding:1.1rem 0;border-top:1px solid var(--bs-border-color)}
-.project img{border:1px solid var(--bs-border-color);width:100%;height:130px;object-fit:cover;object-position:top left;margin-bottom:.6rem}
+.project img{border:1px solid var(--bs-border-color);width:100%;height:130px;object-fit:cover;object-position:center;margin-bottom:.6rem}
 .project p{margin-bottom:.4rem}
 dt{font-weight:400;color:var(--bs-secondary-color)}
 .article{max-width:800px}

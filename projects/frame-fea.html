@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2D frame finite element solver | Reilly Howlett</title>
-<meta name="description" content="A finite element solver for plane frames using Euler&ndash;Bernoulli beam elements, checked against closed-form solutions and used to analyse an aluminium truss bridge from a first-year design course.">
+<meta name="description" content="A finite element solver for plane frames using Euler&ndash;Bernoulli beam elements, checked against closed-form solutions.">
 <meta property="og:title" content="2D frame finite element solver | Reilly Howlett">
-<meta property="og:description" content="A finite element solver for plane frames using Euler&ndash;Bernoulli beam elements, checked against closed-form solutions and used to analyse an aluminium truss bridge from a first-year design course.">
+<meta property="og:description" content="A finite element solver for plane frames using Euler&ndash;Bernoulli beam elements, checked against closed-form solutions.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="../style.css">
@@ -20,7 +20,7 @@
 <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li><li class="nav-item"><a class="nav-link active" aria-current="page" href="../projects/index.html">Projects</a></li><li class="nav-item"><a class="nav-link" href="../cv/Reilly_Howlett_CV.pdf">CV</a></li></ul>
 </div></nav>
 <main class="container-lg article py-4 py-md-5"><nav aria-label="Breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="index.html">Projects</a></li><li class="breadcrumb-item active" aria-current="page">2D frame finite element solver</li></ol></nav>
-<h1>2D frame finite element solver</h1><p class="small text-body-secondary">Python, NumPy, Matplotlib &middot; <a href="https://github.com/Reilly66/2D-Frame-FEA">Source code</a></p><p>A structural solver for 2D frames, built to understand what commercial FEA packages do internally, then applied to a truss bridge from my first-year design course.</p>
+<h1>2D frame finite element solver</h1><p class="small text-body-secondary">Personal project, 2026<br>Python, NumPy, Matplotlib &middot; <a href="https://github.com/Reilly66/2D-Frame-FEA">Source code</a></p><p>A structural solver for 2D frames, built to understand what commercial FEA packages do internally.</p>
 <section><h2>Method</h2>
 <p>Each member combines a bar, which carries axial load, with an Euler–Bernoulli beam, which carries bending. Every node has three degrees of freedom: two displacements and a rotation. Each element's stiffness is rotated into global axes and added into one matrix.</p>
 \[ \mathbf{K}\,\mathbf{d} = \mathbf{f} \]
@@ -29,15 +29,8 @@
 <section><h2>Validation</h2>
 <div class="table-responsive"><table class="table table-sm"><thead><tr><th scope=col>Case</th><th scope=col>Exact result</th><th scope=col>Relative error</th></tr></thead><tbody><tr><td>Cantilever tip deflection</td><td>PL³/3EI</td><td>< 10⁻¹²</td></tr><tr><td>Cantilever tip rotation</td><td>PL²/2EI</td><td>< 10⁻¹²</td></tr><tr><td>Simply supported, central load</td><td>PL³/48EI</td><td>< 10⁻¹²</td></tr><tr><td>Simply supported, distributed load</td><td>5wL⁴/384EI</td><td>< 10⁻¹²</td></tr></tbody></table></div>
 <p>The solver also confirms that the stiffness matrix is symmetric, that rigid-body motion produces no force, and that every element and the whole structure are in equilibrium.</p></section>
-<section><h2>Application to a truss bridge</h2>
-<p>The brief for my first-year structural design course was an aluminium bridge spanning 1 m and carrying 7 kN. Two of us designed a trapezoidal truss, then cut, drilled and riveted it ourselves.</p>
-<figure><img src="../img/bridge.webp" width="1400" height="1241" alt="The riveted aluminium truss bridge on a workshop bench" loading=lazy><figcaption><strong>Figure 2.</strong> The finished bridge. The gusset plates join angle sections with rivets.</figcaption></figure>
-<p>Hand calculations by the method of joints match the solver to the precision shown. The top chord carries the largest compression, so it governs buckling.</p>
-<figure><img src="../img/fea-truss.webp" width="1600" height="725" alt="Member forces in one side truss" loading=lazy><figcaption><strong>Figure 3.</strong> Member forces in kN for one side truss, carrying half the design load.</figcaption></figure>
-<h3>Load test</h3><p>The bridge carried very little load in testing, for two reasons:</p><ul>
-<li>The plate that introduced the load buckled locally before the load reached the truss.</li>
-<li>The bottom chord was two bars riveted together at the loaded joint, so they rotated about the rivets. It is a tension member and cannot buckle, so it should have been one continuous bar.</li></ul>
-<p>The analysis covered the main members but not the joints or the load introduction, which is where the bridge failed.</p></section>
+<section><h2>Application</h2>
+<p>I used the solver to check the member forces in the <a href="truss-bridge.html">aluminium truss bridge</a> from my first-year design course. It agrees with the method of joints to the precision of the hand calculation.</p></section>
 <section><h2>Limitations</h2><ul>
 <li>Linear elastic, with small displacements only.</li>
 <li>Euler–Bernoulli beams ignore shear deformation, so short, deep members would come out too stiff.</li>

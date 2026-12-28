@@ -62,7 +62,7 @@ def page(title, desc, body, up="", active="home", math=False, script=""):
 PROJECTS = [
     dict(
         script='<script src="../flow.js"></script>\n',
-        slug="airfoil", title="Airfoil panel method", image="airfoil-streamlines",
+        slug="airfoil", role="Personal project, December 2026", title="Airfoil panel method", image="airfoil-streamlines",
         alt="Streamlines passing around a cambered airfoil at 8 degrees angle of attack",
         tools="Python, NumPy, Matplotlib, pytest",
         short="A 2D aerodynamics solver that predicts surface pressure and lift for any NACA 4-digit airfoil. With 200 panels the lift is within 0.13% of an exact solution.",
@@ -89,11 +89,11 @@ PROJECTS = [
 <li>Pressure on the last panels at the trailing edge converges slowly.</li>
 <li>All checks are against theory. It has not been compared with wind-tunnel data.</li></ul></section>"""),
     dict(
-        slug="frame-fea", title="2D frame finite element solver", image="fea-portal",
+        slug="frame-fea", role="Personal project, 2026", title="2D frame finite element solver", image="fea-portal",
         alt="Portal frame model, its deflected shape and its bending moment diagram",
         tools="Python, NumPy, Matplotlib", repo=f"{GH}/2D-Frame-FEA",
-        short="A finite element solver for plane frames using Euler&ndash;Bernoulli beam elements, checked against closed-form solutions and used to analyse an aluminium truss bridge from a first-year design course.",
-        lead="A structural solver for 2D frames, built to understand what commercial FEA packages do internally, then applied to a truss bridge from my first-year design course.",
+        short="A finite element solver for plane frames using Euler&ndash;Bernoulli beam elements, checked against closed-form solutions.",
+        lead="A structural solver for 2D frames, built to understand what commercial FEA packages do internally.",
         body=f"""
 <section><h2>Method</h2>
 <p>Each member combines a bar, which carries axial load, with an Euler–Bernoulli beam, which carries bending. Every node has three degrees of freedom: two displacements and a rotation. Each element's stiffness is rotated into global axes and added into one matrix.</p>
@@ -103,21 +103,34 @@ PROJECTS = [
 <section><h2>Validation</h2>
 {table(["Case", "Exact result", "Relative error"], [["Cantilever tip deflection", "PL³/3EI", "< 10⁻¹²"], ["Cantilever tip rotation", "PL²/2EI", "< 10⁻¹²"], ["Simply supported, central load", "PL³/48EI", "< 10⁻¹²"], ["Simply supported, distributed load", "5wL⁴/384EI", "< 10⁻¹²"]])}
 <p>The solver also confirms that the stiffness matrix is symmetric, that rigid-body motion produces no force, and that every element and the whole structure are in equilibrium.</p></section>
-<section><h2>Application to a truss bridge</h2>
-<p>The brief for my first-year structural design course was an aluminium bridge spanning 1 m and carrying 7 kN. Two of us designed a trapezoidal truss, then cut, drilled and riveted it ourselves.</p>
-{fig("bridge", "The riveted aluminium truss bridge on a workshop bench", "The finished bridge. The gusset plates join angle sections with rivets.")}
-<p>Hand calculations by the method of joints match the solver to the precision shown. The top chord carries the largest compression, so it governs buckling.</p>
-{fig("fea-truss", "Member forces in one side truss", "Member forces in kN for one side truss, carrying half the design load.")}
-<h3>Load test</h3><p>The bridge carried very little load in testing, for two reasons:</p><ul>
-<li>The plate that introduced the load buckled locally before the load reached the truss.</li>
-<li>The bottom chord was two bars riveted together at the loaded joint, so they rotated about the rivets. It is a tension member and cannot buckle, so it should have been one continuous bar.</li></ul>
-<p>The analysis covered the main members but not the joints or the load introduction, which is where the bridge failed.</p></section>
+<section><h2>Application</h2>
+<p>I used the solver to check the member forces in the <a href="truss-bridge.html">aluminium truss bridge</a> from my first-year design course. It agrees with the method of joints to the precision of the hand calculation.</p></section>
 <section><h2>Limitations</h2><ul>
 <li>Linear elastic, with small displacements only.</li>
 <li>Euler–Bernoulli beams ignore shear deformation, so short, deep members would come out too stiff.</li>
 <li>The buckling check treats each member as pinned at both ends. It is a screening check, not a frame stability analysis.</li></ul></section>"""),
     dict(
-        slug="brake-disc", title="Transient brake disc thermal model", image="brake-temperatures",
+        slug="truss-bridge", role="Part IA design course, team of two, 2025&ndash;26", title="Aluminium truss bridge", image="bridge",
+        alt="The riveted aluminium truss bridge on a workshop bench",
+        tools="Hand calculation, sheet and angle fabrication, finite elements",
+        short="Design, manufacture and load test of a 1 m aluminium truss for a 7 kN load, with an analysis of why it failed early.",
+        lead="The brief was to design and manufacture an aluminium bridge spanning 1 m and carrying a 7 kN load. Two of us designed it, then cut, drilled and riveted it in the workshop.",
+        body=f"""
+<section><h2>Design</h2>
+<p>We chose a trapezoidal truss with a central vertical: two side trusses joined by cross-members, loaded through a plate at the bottom centre joint. Member forces came from the method of joints. Compression members were sized against Euler buckling and tension members against yield.</p>
+{fig("bridge", "The riveted aluminium truss bridge on a workshop bench", "The finished bridge, with angle sections riveted to gusset plates.")}</section>
+<section><h2>Member forces</h2>
+<p>I later checked the hand calculation with my <a href="frame-fea.html">finite element solver</a>, giving the members negligible bending stiffness so that they behave as pin-jointed bars. The geometry is idealised from the bridge as built.</p>
+{table(["Member", "Method of joints (kN)", "Finite elements (kN)"], [["AB, BC (bottom chord)", "+1.46", "+1.46"], ["AD, FC (end posts)", "−2.28", "−2.28"], ["DE, EF (top chord)", "−2.92", "−2.92"], ["DB, FB (diagonals)", "+2.28", "+2.28"], ["BE (vertical)", "0", "0"]])}
+{fig("fea-truss", "Member forces in one side truss", "Forces in one side truss, in kN, carrying half the design load. Tension is positive.")}
+<p>The top chord carries the largest compression, so it governs the buckling design.</p></section>
+<section><h2>Load test</h2>
+<p>The bridge carried very little load in testing, for two reasons:</p><ul>
+<li>The plate that introduced the load buckled locally before the load reached the truss.</li>
+<li>The bottom chord was made as two bars riveted together at the loaded joint, so they rotated about the rivets. It is a tension member and cannot buckle, so it should have been one continuous bar.</li></ul>
+<p>The analysis covered the main members but not the joints or the load introduction, which is where the bridge failed.</p></section>"""),
+    dict(
+        slug="brake-disc", role="Personal project, September 2026", title="Transient brake disc thermal model", image="brake-temperatures",
         alt="Brake disc temperatures rising over ten laps and then cooling",
         tools="Python, NumPy, pytest",
         short="A finite-volume model of brake disc temperature through repeated stops, with convection, radiation and conduction into the hub.",
@@ -144,7 +157,7 @@ PROJECTS = [
 <li>The contact resistance between disc and hub is a placeholder with no data behind it.</li>
 <li>It has not been compared with a real disc. A thermocouple test would be the next step.</li></ul></section>"""),
     dict(
-        slug="drag-surrogate", title="Gaussian process model of sphere drag", image="gp-uncertainty",
+        slug="drag-surrogate", role="Personal project, October 2026", title="Gaussian process model of sphere drag", image="gp-uncertainty",
         alt="Gaussian process fits to sphere drag with uncertainty bands",
         tools="Python, scikit-learn, NumPy",
         short="A Gaussian process fitted to 30 noisy samples of sphere drag over seven decades of Reynolds number, with a study of why it fails at the drag crisis.",
@@ -165,7 +178,7 @@ PROJECTS = [
 <li>All four kernels assume the same smoothness everywhere, which this curve does not have.</li>
 <li>A natural next step is to model the difference from a physics-based baseline, so that the data only has to explain the crisis.</li></ul></section>"""),
     dict(
-        slug="f1-predictor", title="Formula 1 race forecasting", image="f1-rps",
+        slug="f1-predictor", role="Personal project, August 2026", title="Formula 1 race forecasting", image="f1-rps",
         alt="Forecast error of six models with confidence intervals",
         tools="Python, NumPy, pandas, scikit-learn", repo=f"{GH}/F1-Predictor",
         short="Probabilistic forecasts of finishing position, evaluated on ten race weekends. None of the models is shown to beat a baseline that uses the starting grid alone.",
@@ -187,7 +200,7 @@ PROJECTS = [
 <li>Ten test weekends is a small sample.</li>
 <li>The 2026 rules reset car performance, so older seasons say little about current pace.</li></ul></section>"""),
     dict(
-        slug="flood-warning", title="Flood warning software", image="flood-map",
+        slug="flood-warning", role="Part IA coursework with a lab partner, Lent 2026", title="Flood warning software", image="flood-map",
         alt="Map of English towns coloured by river level relative to the normal range",
         tools="Python, NumPy, Bokeh, Environment Agency data",
         short="First-year coursework that reads live river levels from across England and ranks the towns most at risk of flooding.",
@@ -211,7 +224,7 @@ PROJECTS = [
 def listing(up=""):
     rows = "".join(f"""<div class="row project"><div class="col-sm-4 col-md-3"><a href="{up}projects/{p['slug']}.html" tabindex="-1" aria-hidden="true">{img(p['image'], p['alt'], up)}</a></div>
 <div class="col-sm-8 col-md-9"><h3><a href="{up}projects/{p['slug']}.html">{p['title']}</a></h3><p>{p['short']}</p>
-<p class="small text-body-secondary mb-0">{p['tools']}{f' &middot; <a href="{p["repo"]}">Code</a>' if p.get("repo") else ""}</p></div></div>""" for p in PROJECTS)
+<p class="small text-body-secondary mb-0">{p['role']}. {p['tools']}{f' &middot; <a href="{p["repo"]}">Code</a>' if p.get("repo") else ""}</p></div></div>""" for p in PROJECTS)
     return rows
 
 
@@ -244,7 +257,7 @@ def project(i):
     text = re.sub("<figcaption>", lambda m: f"<figcaption><strong>Figure {next(count)}.</strong> ", p["body"])
     code = f' &middot; <a href="{p["repo"]}">Source code</a>' if p.get("repo") else ""
     body = f"""<main class="container-lg article py-4 py-md-5"><nav aria-label="Breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="index.html">Projects</a></li><li class="breadcrumb-item active" aria-current="page">{p['title']}</li></ol></nav>
-<h1>{p['title']}</h1><p class="small text-body-secondary">{p['tools']}{code}</p><p>{p['lead']}</p>{text}</main>"""
+<h1>{p['title']}</h1><p class="small text-body-secondary">{p['role']}<br>{p['tools']}{code}</p><p>{p['lead']}</p>{text}</main>"""
     return page(f"{p['title']} | Reilly Howlett", p["short"], body, "../", "projects", True, p.get("script", ""))
 
 

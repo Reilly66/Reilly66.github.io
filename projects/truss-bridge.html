@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aluminium truss bridge | Reilly Howlett</title>
+<meta name="description" content="Design, manufacture and load test of a 1 m aluminium truss for a 7 kN load, with an analysis of why it failed early.">
+<meta property="og:title" content="Aluminium truss bridge | Reilly Howlett">
+<meta property="og:description" content="Design, manufacture and load test of a 1 m aluminium truss for a 7 kN load, with an analysis of why it failed early.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body)"></script>
+</head>
+<body>
+<nav class="navbar navbar-expand border-bottom" aria-label="Main"><div class="container-lg flex-wrap">
+<a class="navbar-brand" href="../index.html">Reilly Howlett</a>
+<ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li><li class="nav-item"><a class="nav-link active" aria-current="page" href="../projects/index.html">Projects</a></li><li class="nav-item"><a class="nav-link" href="../cv/Reilly_Howlett_CV.pdf">CV</a></li></ul>
+</div></nav>
+<main class="container-lg article py-4 py-md-5"><nav aria-label="Breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="index.html">Projects</a></li><li class="breadcrumb-item active" aria-current="page">Aluminium truss bridge</li></ol></nav>
+<h1>Aluminium truss bridge</h1><p class="small text-body-secondary">Part IA design course, team of two, 2025&ndash;26<br>Hand calculation, sheet and angle fabrication, finite elements</p><p>The brief was to design and manufacture an aluminium bridge spanning 1 m and carrying a 7 kN load. Two of us designed it, then cut, drilled and riveted it in the workshop.</p>
+<section><h2>Design</h2>
+<p>We chose a trapezoidal truss with a central vertical: two side trusses joined by cross-members, loaded through a plate at the bottom centre joint. Member forces came from the method of joints. Compression members were sized against Euler buckling and tension members against yield.</p>
+<figure><img src="../img/bridge.webp" width="1400" height="1241" alt="The riveted aluminium truss bridge on a workshop bench" loading=lazy><figcaption><strong>Figure 1.</strong> The finished bridge, with angle sections riveted to gusset plates.</figcaption></figure></section>
+<section><h2>Member forces</h2>
+<p>I later checked the hand calculation with my <a href="frame-fea.html">finite element solver</a>, giving the members negligible bending stiffness so that they behave as pin-jointed bars. The geometry is idealised from the bridge as built.</p>
+<div class="table-responsive"><table class="table table-sm"><thead><tr><th scope=col>Member</th><th scope=col>Method of joints (kN)</th><th scope=col>Finite elements (kN)</th></tr></thead><tbody><tr><td>AB, BC (bottom chord)</td><td>+1.46</td><td>+1.46</td></tr><tr><td>AD, FC (end posts)</td><td>−2.28</td><td>−2.28</td></tr><tr><td>DE, EF (top chord)</td><td>−2.92</td><td>−2.92</td></tr><tr><td>DB, FB (diagonals)</td><td>+2.28</td><td>+2.28</td></tr><tr><td>BE (vertical)</td><td>0</td><td>0</td></tr></tbody></table></div>
+<figure><img src="../img/fea-truss.webp" width="1600" height="725" alt="Member forces in one side truss" loading=lazy><figcaption><strong>Figure 2.</strong> Forces in one side truss, in kN, carrying half the design load. Tension is positive.</figcaption></figure>
+<p>The top chord carries the largest compression, so it governs the buckling design.</p></section>
+<section><h2>Load test</h2>
+<p>The bridge carried very little load in testing, for two reasons:</p><ul>
+<li>The plate that introduced the load buckled locally before the load reached the truss.</li>
+<li>The bottom chord was made as two bars riveted together at the loaded joint, so they rotated about the rivets. It is a tension member and cannot buckle, so it should have been one continuous bar.</li></ul>
+<p>The analysis covered the main members but not the joints or the load introduction, which is where the bridge failed.</p></section></main>
+<footer class="border-top"><div class="container-lg py-3 small text-body-secondary">Reilly Howlett, Cambridge, UK. Last updated December 2026.</div></footer>
+</body>
+</html>
