@@ -8,7 +8,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
-\usepackage[margin=1.3cm]{geometry}
+\usepackage[margin=1.5cm]{geometry}
 \emergencystretch=3em \hyphenpenalty=10000 \exhyphenpenalty=10000 % no split words: keeps ATS keywords intact
 \usepackage{enumitem}      % compact list control
 \usepackage{titlesec}      % section heading formatting
@@ -33,7 +33,7 @@
 % ---- Section heading: bold caps (plain text, so ATS reads it), rule underneath ----
 \titleformat{\section}
     {\large\bfseries}{}{0em}{\MakeUppercase}[\vspace{1pt}\hrule\vspace{2pt}]
-\titlespacing{\section}{0pt}{6pt}{3pt}
+\titlespacing{\section}{0pt}{10pt}{4pt}
 
 % ---- Helper: a CV entry with a right-aligned date ----
 % #1 = left text (bold), #2 = right text (date/location)
@@ -48,12 +48,13 @@
 \setlist[cvitems]{
     leftmargin=1.3em,
     label=\textbullet,
-    itemsep=1pt,
-    topsep=2pt,
+    itemsep=1.5pt,
+    topsep=2.5pt,
     parsep=0pt
 }
 
 \begin{document}
+\raggedright
 
 % ================= HEADER =================
 \begin{center}
@@ -74,7 +75,7 @@
     \item \textbf{Relevant modules:} Structures, Mechanics, Materials, Thermofluids, Mathematical Methods.
 \end{cvitems}
 
-\vspace{4pt}
+\vspace{6pt}
 \cventry{The Boswells School}{2018 -- 2025}
 \begin{cvitems}
     \item \textbf{A-Levels (2025):} Mathematics (A*), Further Mathematics (A*), Physics (A*), History (A).
@@ -92,34 +93,27 @@
     \item Integrating the sidepod CAD into a simplified full-car model to set up CFD simulation in Ansys, ready to evaluate and iterate the design.
 \end{cvitems}
 
-\vspace{4pt}
+\vspace{6pt}
 \cventry{2D Frame Finite Element Analysis (FEA) Solver}{2026}
 \begin{cvitems}
     \item Built a 2D finite element analysis (FEA) solver in Python for structural analysis of frames with Euler--Bernoulli beam elements, using object-oriented programming and vectorised NumPy.
     \item Verified against closed-form analytical solutions (errors below $10^{-12}$) and automated equilibrium and stiffness-matrix checks.
 \end{cvitems}
 
-\vspace{4pt}
-\cventry{Transient Brake Disc Thermal Model}{2026}
-\begin{cvitems}
-    \item Developed a Python finite-volume model of disc temperature through a braking cycle, combining conduction, forced convection, radiation and conduction into the hub.
-    \item Verified against analytical solutions with an automated test suite; energy balance closes to round-off.
-\end{cvitems}
-
-\vspace{4pt}
+\vspace{6pt}
 \cventry{Gaussian Process Surrogate for Sphere Drag}{2026}
 \begin{cvitems}
     \item Modelled the drag coefficient of a sphere over seven decades of Reynolds number from 30 noisy samples, and diagnosed why a standard kernel fails at the drag crisis.
     \item Compared four kernels: a Mat\'ern 3/2 kernel halved the error and restored calibrated uncertainty.
 \end{cvitems}
 
-\vspace{4pt}
+\vspace{6pt}
 \cventry{Flood Warning Software (Part IA coursework)}{2026}
 \begin{cvitems}
     \item Extended a course framework to rank English towns by flood risk from live Environment Agency river levels, using polynomial trends and standardised scores, with results on an interactive map.
 \end{cvitems}
 
-\vspace{4pt}
+\vspace{6pt}
 \cventry{Kaggle Data Science Competitions}{}
 \begin{cvitems}
     \item Implemented linear and logistic regression from first principles in NumPy, using vectorised gradient descent to find the MLE.
