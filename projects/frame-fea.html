@@ -29,8 +29,6 @@
 <section><h2>Validation</h2>
 <div class="table-responsive"><table class="table table-sm"><thead><tr><th scope=col>Case</th><th scope=col>Exact result</th><th scope=col>Relative error</th></tr></thead><tbody><tr><td>Cantilever tip deflection</td><td>PL³/3EI</td><td>< 10⁻¹²</td></tr><tr><td>Cantilever tip rotation</td><td>PL²/2EI</td><td>< 10⁻¹²</td></tr><tr><td>Simply supported, central load</td><td>PL³/48EI</td><td>< 10⁻¹²</td></tr><tr><td>Simply supported, distributed load</td><td>5wL⁴/384EI</td><td>< 10⁻¹²</td></tr></tbody></table></div>
 <p>The solver also confirms that the stiffness matrix is symmetric, that rigid-body motion produces no force, and that every element and the whole structure are in equilibrium.</p></section>
-<section><h2>Application</h2>
-<p>I used the solver to check the member forces in the <a href="truss-bridge.html">aluminium truss bridge</a> from my first-year design course. It agrees with the method of joints to the precision of the hand calculation.</p></section>
 <section><h2>Limitations</h2><ul>
 <li>Linear elastic, with small displacements only.</li>
 <li>Euler–Bernoulli beams ignore shear deformation, so short, deep members would come out too stiff.</li>

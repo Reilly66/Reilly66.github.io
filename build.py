@@ -103,59 +103,10 @@ PROJECTS = [
 <section><h2>Validation</h2>
 {table(["Case", "Exact result", "Relative error"], [["Cantilever tip deflection", "PL³/3EI", "< 10⁻¹²"], ["Cantilever tip rotation", "PL²/2EI", "< 10⁻¹²"], ["Simply supported, central load", "PL³/48EI", "< 10⁻¹²"], ["Simply supported, distributed load", "5wL⁴/384EI", "< 10⁻¹²"]])}
 <p>The solver also confirms that the stiffness matrix is symmetric, that rigid-body motion produces no force, and that every element and the whole structure are in equilibrium.</p></section>
-<section><h2>Application</h2>
-<p>I used the solver to check the member forces in the <a href="truss-bridge.html">aluminium truss bridge</a> from my first-year design course. It agrees with the method of joints to the precision of the hand calculation.</p></section>
 <section><h2>Limitations</h2><ul>
 <li>Linear elastic, with small displacements only.</li>
 <li>Euler–Bernoulli beams ignore shear deformation, so short, deep members would come out too stiff.</li>
 <li>The buckling check treats each member as pinned at both ends. It is a screening check, not a frame stability analysis.</li></ul></section>"""),
-    dict(
-        slug="truss-bridge", role="Part IA design course, team of two, 2025&ndash;26", title="Aluminium truss bridge", image="bridge",
-        alt="The riveted aluminium truss bridge on a workshop bench",
-        tools="Hand calculation, sheet and angle fabrication, finite elements",
-        short="Design, manufacture and load test of a 1 m aluminium truss for a 7 kN load, with an analysis of why it failed early.",
-        lead="The brief was to design and manufacture an aluminium bridge spanning 1 m and carrying a 7 kN load. Two of us designed it, then cut, drilled and riveted it in the workshop.",
-        body=f"""
-<section><h2>Design</h2>
-<p>We chose a trapezoidal truss with a central vertical: two side trusses joined by cross-members, loaded through a plate at the bottom centre joint. Member forces came from the method of joints. Compression members were sized against Euler buckling and tension members against yield.</p>
-{fig("bridge", "The riveted aluminium truss bridge on a workshop bench", "The finished bridge, with angle sections riveted to gusset plates.")}</section>
-<section><h2>Member forces</h2>
-<p>I later checked the hand calculation with my <a href="frame-fea.html">finite element solver</a>, giving the members negligible bending stiffness so that they behave as pin-jointed bars. The geometry is idealised from the bridge as built.</p>
-{table(["Member", "Method of joints (kN)", "Finite elements (kN)"], [["AB, BC (bottom chord)", "+1.46", "+1.46"], ["AD, FC (end posts)", "−2.28", "−2.28"], ["DE, EF (top chord)", "−2.92", "−2.92"], ["DB, FB (diagonals)", "+2.28", "+2.28"], ["BE (vertical)", "0", "0"]])}
-{fig("fea-truss", "Member forces in one side truss", "Forces in one side truss, in kN, carrying half the design load. Tension is positive.")}
-<p>The top chord carries the largest compression, so it governs the buckling design.</p></section>
-<section><h2>Load test</h2>
-<p>The bridge carried very little load in testing, for two reasons:</p><ul>
-<li>The plate that introduced the load buckled locally before the load reached the truss.</li>
-<li>The bottom chord was made as two bars riveted together at the loaded joint, so they rotated about the rivets. It is a tension member and cannot buckle, so it should have been one continuous bar.</li></ul>
-<p>The analysis covered the main members but not the joints or the load introduction, which is where the bridge failed.</p></section>"""),
-    dict(
-        slug="brake-disc", role="Personal project, September 2026", title="Transient brake disc thermal model", image="brake-temperatures",
-        alt="Brake disc temperatures rising over ten laps and then cooling",
-        tools="Python, NumPy, pytest",
-        short="A finite-volume model of brake disc temperature through repeated stops, with convection, radiation and conduction into the hub.",
-        lead="A finite-volume model that predicts the temperature of a brake disc over time for a given braking scenario and airflow, and where the heat goes.",
-        body=f"""
-<section><h2>Method</h2>
-<p>The disc is divided into finite volumes, either through its thickness or along its radius. Each volume balances heat stored against heat conducted, convected and radiated.</p>
-\\[ \\rho\\, c_p(T)\\, \\frac{{\\partial T}}{{\\partial t}} = \\nabla \\cdot \\big( k(T)\\, \\nabla T \\big) + \\dot q \\]<ul>
-<li><strong>Time stepping:</strong> forward Euler, backward Euler or Crank–Nicolson.</li>
-<li><strong>Linear solve:</strong> the Thomas algorithm, which exploits the tridiagonal matrix.</li>
-<li><strong>Radiation:</strong> Newton iteration on the T⁴ term at every implicit step.</li>
-<li><strong>Convection:</strong> published correlations for a rotating disc and for crossflow, blended together.</li></ul>
-<p>The numerical methods are implemented in the project instead of being called from a solver library. SciPy appears only in the tests, as an independent reference.</p></section>
-<section><h2>Results</h2>
-{fig("brake-temperatures", "Disc and hub temperatures over ten laps", "Ten laps of a synthetic lap trace. The disc approaches a repeating cycle while the hub is still warming.")}
-{fig("brake-heat", "Breakdown of heat flows from the disc", "Heat input, heat losses and the share lost by radiation over the same run.")}
-<p>The peak temperature over the ten laps is 755 °C. At 50 km/h, radiation overtakes convection above about 538 °C. Over that run radiation carried away about 330 kJ, against 263 kJ by convection. In a single stop from 100 km/h, where the disc peaks at 185 °C, convection removes about five times as much as radiation.</p></section>
-<section><h2>Verification</h2><p>The project has 95 automated tests. The main results are:</p><ul>
-<li>Second-order accuracy in space against the exact solution for constant heat flux into a thick solid.</li>
-<li>First-order accuracy in time for backward Euler and second-order for Crank–Nicolson, as theory predicts.</li>
-<li>An energy balance that closes to round-off in both example runs.</li></ul></section>
-<section><h2>Limitations</h2><ul>
-<li>The geometry and vehicle are representative Formula Student values, not measurements, and the lap is synthetic.</li>
-<li>The contact resistance between disc and hub is a placeholder with no data behind it.</li>
-<li>It has not been compared with a real disc. A thermocouple test would be the next step.</li></ul></section>"""),
     dict(
         slug="drag-surrogate", role="Personal project, October 2026", title="Gaussian process model of sphere drag", image="gp-uncertainty",
         alt="Gaussian process fits to sphere drag with uncertainty bands",
@@ -234,7 +185,7 @@ def index():
 <p>Engineering student<br>Trinity College, University of Cambridge</p>
 <ul class="list-unstyled"><li><a href="mailto:{MAIL}">{MAIL}</a></li><li><a href="{GH}">GitHub</a></li><li><a href="{LINKEDIN}">LinkedIn</a></li><li><a href="cv/Reilly_Howlett_CV.pdf">Curriculum vitae (PDF)</a></li></ul></aside>
 <main class="col-md-8 col-lg-9">
-<p>I am a second-year undergraduate reading Engineering at Trinity College, Cambridge. My projects are mostly numerical models of structures, heat transfer and fluid flow, together with some statistical modelling.</p>
+<p>I am a second-year undergraduate reading Engineering at Trinity College, Cambridge. My projects are mostly numerical models of structures and fluid flow, together with some statistical modelling.</p>
 <p>I am also on the aerodynamics team at Full Blue Racing, the university's Formula Student team, where I am designing the car's carbon-fibre sidepods in SolidWorks. The next stage is CFD in Ansys on a simplified full-car model.</p>
 <p>I am looking for research placements and engineering internships. Please get in touch by <a href="mailto:{MAIL}">email</a>.</p>
 <h2>Projects</h2>{listing()}
@@ -244,7 +195,7 @@ def index():
 <h2>Awards</h2>
 <dl class="row"><dt class="col-sm-3">2025</dt><dd class="col-sm-9">Top Gold, British Physics Olympiad Round 1</dd><dt class="col-sm-3">2023</dt><dd class="col-sm-9">Distinction, Oxford University Computing Challenge Round 2</dd></dl>
 </main></div></div>"""
-    return page("Reilly Howlett", "Reilly Howlett, engineering student at Trinity College, Cambridge. Projects in structures, heat transfer, aerodynamics and statistical modelling.", body)
+    return page("Reilly Howlett", "Reilly Howlett, engineering student at Trinity College, Cambridge. Projects in structures, aerodynamics and statistical modelling.", body)
 
 
 def projects_index():
