@@ -89,6 +89,33 @@ PROJECTS = [
 <li>Pressure on the last panels at the trailing edge converges slowly.</li>
 <li>All checks are against theory. It has not been compared with wind-tunnel data.</li></ul></section>"""),
     dict(
+        slug="f1-wing", role="Personal project, January 2027", title="F1 wing in ground effect", image="f1-wing-flow",
+        alt="Air speeding up through the gap between an inverted wing and the track",
+        tools="Python, NumPy, Matplotlib, pytest",
+        short="An upside-down wing section that makes downforce, modelled above a track. At a ride height of 0.2 chords the model gives 2.4 times the downforce of the same wing in free air.",
+        lead="A racing car's wing is an aircraft wing turned upside down, so its lift pushes the car onto the track. This 2D model extends my <a href=\"airfoil.html\">airfoil panel method</a> to an inverted wing, and shows why it works better close to the ground.",
+        body=f"""
+<section><h2>Method</h2>
+<p>The wing is a NACA 6412 flipped over, with its trailing edge raised by 4°. The solver gives each surface panel a source strength and all of them one shared vortex strength, set by the Kutta condition at the trailing edge.</p>
+<p>The track is added with the <strong>method of images</strong>. A mirrored copy of the wing sits below the ground, so the vertical velocities cancel along the track and no air passes through it.</p>
+<p>Downforce comes from adding up the surface pressure, where s is panel length and n<sub>y</sub> is the upward part of the outward normal:</p>\\[ C_{{\\text{{down}}}} = \\sum_i C_{{p,i}}\\, s_i\\, n_{{y,i}} \\]</section>
+<section><h2>Results</h2>
+{fig("f1-wing-flow", "Streamlines and pressure around an inverted wing just above the track", "Pressure and streamlines at a ride height of 0.2 chords. Blue is suction.")}
+<p>Air speeds up through the gap between the wing and the track, so the pressure there drops and pulls the wing down. All of the extra downforce comes from the underside.</p>
+{fig("f1-wing-cp", "Surface pressure on the wing near the track and in free air", "Surface pressure near the track and in free air.")}
+{table(["Ride height / chord", "Downforce coefficient", "Relative to free air"], [["Free air", "1.25", "1"], ["1", "1.44", "1.16"], ["0.5", "1.74", "1.40"], ["0.3", "2.24", "1.80"], ["0.2", "2.94", "2.36"], ["0.1", "5.44", "4.36"]])}
+{fig("f1-wing-downforce", "Downforce rising as the wing gets closer to the track and as incidence increases", "Downforce against ride height and incidence.")}</section>
+<section><h2>Validation</h2><ul>
+<li>In free air, the downforce equals the lift of the same wing the right way up.</li>
+<li>Far above the track, the result returns to the free-air value.</li>
+<li>No air crosses the track or the wing surface.</li>
+<li>The suction on the track balances the downforce to within 1%, as conservation of vertical momentum requires.</li></ul></section>
+<section><h2>Limitations</h2><ul>
+<li>It is a single 2D section. A real F1 wing has several elements, a finite span and endplates.</li>
+<li>There is no boundary layer, so it cannot predict stall or drag.</li>
+<li>Very close to the track it overpredicts. The model's downforce keeps rising, while a real wing loses downforce as the boundary layers thicken and separate.</li>
+<li>It has not been compared with wind-tunnel data.</li></ul></section>"""),
+    dict(
         slug="frame-fea", role="Personal project, 2026", title="2D frame finite element solver", image="fea-portal",
         alt="Portal frame model, its deflected shape and its bending moment diagram",
         tools="Python, NumPy, Matplotlib", repo=f"{GH}/2D-Frame-FEA",
